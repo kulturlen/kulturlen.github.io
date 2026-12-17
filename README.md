@@ -4,7 +4,7 @@ Türk ve dünya kültürünü oyunlarla öğreten, kurulum gerektirmeyen bir web
 
 ## Oyunlar
 
-- **Bilgi yarışması**: 180 soru, 6 kategori (tarih, coğrafya, edebiyat, sanat ve müzik, bilim, mutfak ve gelenek) ya da karışık. Soru başına 20 saniye, hız bonusu, "yarı yarıya" ve "pas" jokerleri.
+- **Bilgi yarışması**: 600'ü aşkın soru (kategori başına yaklaşık 100), 6 kategori (tarih, coğrafya, edebiyat, sanat ve müzik, bilim, mutfak ve gelenek) ya da karışık. Soru başına 20 saniye, hız bonusu, "yarı yarıya" ve "pas" jokerleri.
 - **Eşleştir**: eser ve yazar, ülke ve başkent, şehir ve lezzet, tablo ve ressam, yapı ve şehir.
 - **Hangi yıl?**: olayın yılını kaydırıcıyla tahmin et, zaman çizelgesinde farkı gör.
 - **Atasözünü tamamla**: eksik kelimeyi bul.
@@ -25,7 +25,7 @@ python3 -m http.server 8000
 
 ## İçerik ekleme
 
-Sorular `js/data.js` ve `js/data2.js` içinde (180 bilgi sorusu, 10 eşleştirme seti, 40 olay, 41 atasözü, 20 kişi, 60 doğru/yanlış). Oyun son görülen soruları tarayıcıda hatırlar ve önce görülmemiş olanları sorar, böylece turlar kendini tekrar etmez. Çoktan seçmeli sorularda **doğru cevap her zaman ilk seçenektir**; oyun seçenekleri kendisi karıştırır.
+Sorular `js/data.js`, `js/data2.js` ve `js/data3.js` içinde (604 bilgi sorusu, 10 eşleştirme seti, 40 olay, 41 atasözü, 20 kişi, 60 doğru/yanlış). Oyun son görülen soruları tarayıcıda hatırlar ve önce görülmemiş olanları sorar, böylece turlar kendini tekrar etmez. Çoktan seçmeli sorularda **doğru cevap her zaman ilk seçenektir**; oyun seçenekleri kendisi karıştırır.
 
 ```js
 { k: 'tarih', q: 'Soru metni?', o: ['Doğru', 'Yanlış 1', 'Yanlış 2', 'Yanlış 3'], n: 'Cevaptan sonra gösterilen kısa bilgi.' },
