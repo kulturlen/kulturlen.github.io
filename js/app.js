@@ -171,9 +171,10 @@ function home() {
     <div class="sec"><span class="eyebrow">Koleksiyon</span><h2>Oyunlar</h2><small>${nq} bilgi sorusu, eşleştirmeler, atasözleri ve fazlası</small></div>
     <div class="games">${GAMES.map((g, i) => {
       const b = S.best[g.id], st = starsFor(b, MAX[g.id]);
-      return `<a class="game" href="#${g.id}" style="--c:${g.c};animation-delay:${i * 80}ms"><span class="medal">${oi(g.id)}</span><span class="no">${['I', 'II', 'III', 'IV', 'V', 'VI'][i]}</span>
-        <h3>${g.ad}</h3><p>${g.a}</p>
-        <div class="gfoot"><span>${b != null ? `<span class="stars">${[1, 2, 3].map(k => A.star(k <= st)).join('')}</span> Rekor ${b}` : 'Henüz oynamadın'}</span><span class="play">Oyna →</span></div></a>`;
+      return `<a class="game" href="#${g.id}" style="--c:${g.c};animation-delay:${i * 80}ms">
+        <div class="gart"><span class="no">Oyun · ${['I', 'II', 'III', 'IV', 'V', 'VI'][i]}</span><span class="medal">${oi(g.id)}</span></div>
+        <div class="gbody"><h3>${g.ad}</h3><p>${g.a}</p>
+        <div class="gfoot"><span>${b != null ? `<span class="stars">${[1, 2, 3].map(k => A.star(k <= st)).join('')}</span> Rekor ${b}` : 'Henüz oynamadın'}</span><span class="play">Oyna <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg></span></div></div></a>`;
     }).join('')}</div>
   </div></section>`;
 }
