@@ -4,12 +4,12 @@
 
 window.KD = {
   kategoriler: [
-    { id: 'tarih', ad: 'Tarih', renk: '#e0452e' },
-    { id: 'cografya', ad: 'Coğrafya', renk: '#1fa39a' },
-    { id: 'edebiyat', ad: 'Edebiyat', renk: '#7a4fc4' },
-    { id: 'sanat', ad: 'Sanat ve müzik', renk: '#e39a1c' },
-    { id: 'bilim', ad: 'Bilim', renk: '#2b7bd8' },
-    { id: 'gelenek', ad: 'Mutfak ve gelenek', renk: '#c2336b' }
+    { id: 'tarih', ad: 'Tarih', renk: '#ff5a36' },
+    { id: 'cografya', ad: 'Coğrafya', renk: '#2ec4b6' },
+    { id: 'edebiyat', ad: 'Edebiyat', renk: '#b79cff' },
+    { id: 'sanat', ad: 'Sanat ve müzik', renk: '#ffc93c' },
+    { id: 'bilim', ad: 'Bilim', renk: '#7cc8ff' },
+    { id: 'gelenek', ad: 'Mutfak ve gelenek', renk: '#ff7eb6' }
   ],
 
   // k: kategori, q: soru, o: seçenekler (ilki doğru), n: kısa bilgi notu

@@ -78,7 +78,7 @@ window.KA = (() => {
 
   const cal = (d) => `<svg class="cal" viewBox="0 0 84 92" aria-hidden="true"><rect x="2" y="10" width="80" height="80" rx="14" fill="#fff"/><path d="M2 24a14 14 0 0 1 14-14h52a14 14 0 0 1 14 14v8H2z" fill="#ff5a3c"/><rect x="18" y="2" width="8" height="18" rx="4" fill="#0b5f59"/><rect x="58" y="2" width="8" height="18" rx="4" fill="#0b5f59"/><text x="42" y="72" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="36" fill="#0b5f59">${d}</text></svg>`;
 
-  const star = (on, c = '#ffb347') => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="${on ? c : 'none'}" stroke="${on ? '#e08a1e' : 'currentColor'}" stroke-width="1.6" stroke-linejoin="round" opacity="${on ? 1 : .35}"/></svg>`;
+  const star = (on, c = '#ffc93c') => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="${on ? c : 'none'}" stroke="${on ? '#0e0c10' : 'currentColor'}" stroke-width="1.6" stroke-linejoin="round" opacity="${on ? 1 : .35}"/></svg>`;
 
   const trophy = () => `<svg class="trophy" viewBox="0 0 150 150" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe07a"/><stop offset="1" stop-color="#f09a1a"/></linearGradient></defs>
     <path d="M42 30h66v22c0 24-14 40-33 40S42 76 42 52z" fill="url(#gold)"/><path d="M42 38H24c0 20 10 30 22 32M108 38h18c0 20-10 30-22 32" stroke="#f0a92a" stroke-width="7" fill="none"/>
@@ -95,7 +95,7 @@ window.KA = (() => {
     return `<svg viewBox="0 0 58 58" aria-hidden="true"><path d="M29 2l7 6 9-1 3 9 8 5-3 9 3 9-8 5-3 9-9-1-7 6-7-6-9 1-3-9-8-5 3-9-3-9 8-5 3-9 9 1z" fill="${c}"/><circle cx="29" cy="29" r="16" fill="#fff" opacity="${on ? .95 : .5}"/><path d="M29 19l3 6.5 7 .8-5.2 4.8 1.4 7L29 34.6l-6.2 3.5 1.4-7L19 26.3l7-.8z" fill="${c}"/></svg>`;
   };
 
-  const logo = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d8d"/><stop offset=".5" stop-color="#7c5cff"/><stop offset="1" stop-color="#4de1ff"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lg)"/><path d="M32 12l5 15 15 5-15 5-5 15-5-15-15-5 15-5z" fill="#fff"/></svg>`;
+  const logo = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="5" width="58" height="56" rx="15" fill="#0e0c10"/><rect x="3" y="3" width="56" height="56" rx="15" fill="#ffc93c" stroke="#0e0c10" stroke-width="3"/><circle cx="24" cy="13" r="3.6" fill="#0e0c10"/><circle cx="38" cy="13" r="3.6" fill="#0e0c10"/><path d="M31 49v7" stroke="#0e0c10" stroke-width="3.5" stroke-linecap="round"/><path d="M31 50c-10 0-14-10-13-21 5 4 8 5 10 5-1-7 1-12 3-15 2 3 4 8 3 15 2 0 5-1 10-5 1 11-3 21-13 21z" fill="#ff5a36" stroke="#0e0c10" stroke-width="3" stroke-linejoin="round"/><path d="M31 50c-3-5-4-10-3-16" stroke="#0e0c10" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
 
   return { city, sky, tile, G, cal, star, trophy, avatar, emblem, badge, logo };
 })();
