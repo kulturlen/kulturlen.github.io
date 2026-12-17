@@ -63,7 +63,7 @@ let parts = [], raf = 0;
 function confetti(n = 120, x = .5, y = .35) {
   if (RM) return;
   const W = fx.width = innerWidth * devicePixelRatio, H = fx.height = innerHeight * devicePixelRatio;
-  const cols = ['#ff5a36', '#ffc93c', '#2ec4b6', '#b79cff', '#5ad17a', '#f4efe6'];
+  const cols = ['#c49a45', '#e2c27d', '#13233f', '#9b2c3a', '#1f6b6f', '#f6efe0'];
   for (let i = 0; i < n; i++) parts.push({ x: W * x, y: H * y, vx: (Math.random() - .5) * 26 * devicePixelRatio, vy: (-Math.random() * 22 - 6) * devicePixelRatio, s: (6 + Math.random() * 8) * devicePixelRatio, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[i % cols.length], life: 120 + Math.random() * 60 });
   if (!raf) raf = requestAnimationFrame(step);
 }
@@ -90,14 +90,14 @@ const OI = {
 };
 const oi = (id, cls = '') => `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true">${OI[id]}</svg>`;
 const GAMES = [
-  { id: 'yarisma', ad: 'Bilgi yarışması', a: '6 kategori, yüzlerce soru. Süreyle yarış, jokerlerini akıllı kullan.', c: '#ff5a36' },
-  { id: 'eslestir', ad: 'Eşleştir', a: 'Eser ve yazar, ülke ve para birimi, bilim insanı ve buluşu…', c: '#b79cff' },
-  { id: 'yil', ad: 'Hangi yıl?', a: 'Olayın yılını zaman çizelgesinde tahmin et. Yakınsan puan senin.', c: '#2ec4b6' },
-  { id: 'atasozu', ad: 'Atasözünü tamamla', a: 'Eksik kelimeyi bul, atasözü yerine otursun.', c: '#ffc93c' },
-  { id: 'kimbu', ad: 'Kim bu?', a: 'İpuçları birer birer açılır. Erken bilen çok kazanır.', c: '#ff7eb6' },
-  { id: 'hizli', ad: 'Hızlı tur', a: '60 saniyede olabildiğince çok doğru mu, yanlış mı?', c: '#5ad17a' }
+  { id: 'yarisma', ad: 'Bilgi yarışması', a: '6 kategori, yüzlerce soru. Süreyle yarış, jokerlerini akıllı kullan.', c: '#9b2c3a' },
+  { id: 'eslestir', ad: 'Eşleştir', a: 'Eser ve yazar, ülke ve para birimi, bilim insanı ve buluşu…', c: '#1f6b6f' },
+  { id: 'yil', ad: 'Hangi yıl?', a: 'Olayın yılını zaman çizelgesinde tahmin et. Yakınsan puan senin.', c: '#9a7224' },
+  { id: 'atasozu', ad: 'Atasözünü tamamla', a: 'Eksik kelimeyi bul, atasözü yerine otursun.', c: '#2f5f98' },
+  { id: 'kimbu', ad: 'Kim bu?', a: 'İpuçları birer birer açılır. Erken bilen çok kazanır.', c: '#5b4a8b' },
+  { id: 'hizli', ad: 'Hızlı tur', a: '60 saniyede olabildiğince çok doğru mu, yanlış mı?', c: '#4d6b3c' }
 ];
-const DAILY = { id: 'gunluk', ad: 'Günün kültür turu', c: '#2ec4b6' };
+const DAILY = { id: 'gunluk', ad: 'Günün kültür turu', c: '#a04d2a' };
 const MAX = { yarisma: 200, eslestir: 100, yil: 600, atasozu: 80, kimbu: 200, hizli: 300, gunluk: 50 };
 const starsFor = (sc, mx) => !sc ? 0 : sc / mx >= .8 ? 3 : sc / mx >= .45 ? 2 : 1;
 
@@ -147,39 +147,33 @@ function home() {
   app.innerHTML = `
   <section class="band hero"><div class="wrap">
     <div>
-      <span class="kicker">Biliyor muydun? Her gün yeni bir tur</span>
-      <h1>Kültürünü <span class="squig">seviyele<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14C30 4 52 18 80 10s52-6 74 2 30 0 43-6"/></svg></span></h1>
-      <p>Tarihten edebiyata, Anadolu mutfağından dünya sanatına. Süreyle yarış, seri yap, rozetleri topla.</p>
+      <span class="eyebrow">Bil · Öğren · Oyna</span>
+      <h1>Kültürünü oyunla <em>seviyele</em></h1>
+      <p>Tarihten edebiyata, Anadolu mutfağından dünya sanatına. ${nq} soru, altı oyun ve her gün yeni bir tur.</p>
+      <a class="cta" href="#yarisma"><svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg>Hemen oyna</a>
       <div class="stats">
         <div class="stat"><b>${S.xp}</b><span>XP · ${esc(lv.ad)}</span></div>
         <div class="stat"><b>${S.badges.length}/${D.rozetler.length}</b><span>rozet</span></div>
         <div class="stat"><b>${S.daily.streak}</b><span>günlük seri</span></div>
       </div>
-      <a class="cta" href="#yarisma"><svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg>Hemen oyna</a>
     </div>
-    <div class="deck" aria-hidden="true">
-      <svg class="sticker" viewBox="0 0 120 120"><defs><path id="cp" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0"/></defs><circle cx="60" cy="60" r="58" fill="#ffc93c" stroke="#0e0c10" stroke-width="3"/><text><textPath href="#cp">${nq} SORU • 6 OYUN • HER GÜN TUR •</textPath></text><path d="M60 42l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="#ff5a36" stroke="#0e0c10" stroke-width="2.5" stroke-linejoin="round"/></svg>
-      <div class="card c1"><b>Edebiyat · 7/10</b></div>
-      <div class="card c2"><b>Coğrafya · 5/10</b></div>
-      <div class="card c3">
-        <span class="tag" style="--c:#ffc93c">Sanat · 3/10</span>
-        <p class="q">“Yıldızlı Gece” tablosu kime aittir?</p>
-        <div class="opts"><span class="opt"><i>A</i>Monet</span><span class="opt ok"><i>B</i>Van Gogh</span><span class="opt"><i>C</i>Cézanne</span><span class="opt"><i>D</i>Munch</span></div>
-      </div>
+    <div class="sealwrap">
+      <svg class="orbit" viewBox="0 0 400 400" aria-hidden="true"><defs><path id="orb" d="M200 200m-188 0a188 188 0 1 1 376 0a188 188 0 1 1-376 0"/></defs><circle cx="200" cy="200" r="198" fill="none" stroke="#c49a45" stroke-opacity=".35"/><text><textPath href="#orb" textLength="1170" lengthAdjust="spacing">TARİH ✦ COĞRAFYA ✦ EDEBİYAT ✦ SANAT ✦ BİLİM ✦ GELENEK ✦ </textPath></text></svg>
+      ${A.seal()}
     </div>
   </div></section>
   <div class="ticker" aria-label="Biliyor muydun?"><div>${[...facts, ...facts].map(f => `<span>${esc(f)}</span>`).join('')}</div></div>
   <section class="band daily"><div class="wrap"><div class="ticket">
-    <div class="txt">${A.cal(new Date().getDate())}<div><h2 style="margin:0 0 6px">Günün kültür turu</h2><p>${doneToday ? 'Bugünün turunu bitirdin. Yarın yeni sorular seni bekliyor.' : 'Herkese aynı 5 soru, günde bir kez. Seriyi bozma.'}</p></div></div>
+    <div class="txt">${A.cal(new Date().getDate())}<div><span class="eyebrow" style="font-size:11px">Her gün yeni</span><h2 style="margin:6px 0 4px">Günün kültür turu</h2><p>${doneToday ? 'Bugünün turunu bitirdin. Yarın yeni sorular seni bekliyor.' : 'Herkese aynı 5 soru, günde bir kez. Seriyi bozma.'}</p></div></div>
     <a class="cta" href="#gunluk">${doneToday ? 'Sonucuma bak' : 'Turu başlat'}</a>
   </div></div></section>
   <section class="band"><div class="wrap">
-    <div class="sec"><h2>Oyunlar</h2><small>${nq} bilgi sorusu ve fazlası</small></div>
+    <div class="sec"><span class="eyebrow">Koleksiyon</span><h2>Oyunlar</h2><small>${nq} bilgi sorusu, eşleştirmeler, atasözleri ve fazlası</small></div>
     <div class="games">${GAMES.map((g, i) => {
       const b = S.best[g.id], st = starsFor(b, MAX[g.id]);
-      return `<a class="game" href="#${g.id}" style="background:${g.c}">${oi(g.id, 'bigi')}<span class="no">0${i + 1}</span>
+      return `<a class="game" href="#${g.id}" style="--c:${g.c};animation-delay:${i * 80}ms"><span class="medal">${oi(g.id)}</span><span class="no">${['I', 'II', 'III', 'IV', 'V', 'VI'][i]}</span>
         <h3>${g.ad}</h3><p>${g.a}</p>
-        <div class="gfoot"><span>${b != null ? `<span class="stars">${[1, 2, 3].map(k => A.star(k <= st, '#0e0c10')).join('')}</span> Rekor ${b}` : 'Henüz oynamadın'}</span><span class="play">Oyna →</span></div></a>`;
+        <div class="gfoot"><span>${b != null ? `<span class="stars">${[1, 2, 3].map(k => A.star(k <= st)).join('')}</span> Rekor ${b}` : 'Henüz oynamadın'}</span><span class="play">Oyna →</span></div></a>`;
     }).join('')}</div>
   </div></section>`;
 }
@@ -234,11 +228,10 @@ const CAT_ICON = {
 function quizMenu() {
   const g = GAMES[0];
   const count = k => D.sorular.filter(q => !k || q.k === k).length;
-  const grad = c => c;
-  stage(g, `<div class="qcard"><h2>Bir kategori seç</h2><p style="color:var(--soft);margin-top:-4px">Her soru için 20 saniyen var. Hızlı cevap bonus getirir, üst üste doğrular seri yapar.</p>
+    stage(g, `<div class="qcard"><h2>Bir kategori seç</h2><p style="color:var(--soft);margin-top:-4px">Her soru için 20 saniyen var. Hızlı cevap bonus getirir, üst üste doğrular seri yapar.</p>
     <div class="cats">
-      <button class="cat" style="background:var(--ink)" data-k=""><svg viewBox="0 0 96 96">${CAT_ICON['']}</svg>Karışık<small>${count()} soru</small></button>
-      ${D.kategoriler.map(c => `<button class="cat" style="background:${grad(c.renk)}" data-k="${c.id}"><svg viewBox="0 0 96 96">${CAT_ICON[c.id] || ''}</svg>${esc(c.ad)}<small>${count(c.id)} soru</small></button>`).join('')}
+      <button class="cat" style="--c:var(--navy)" data-k=""><svg viewBox="0 0 96 96">${CAT_ICON['']}</svg>Karışık<small>${count()} soru</small></button>
+      ${D.kategoriler.map(c => `<button class="cat" style="--c:${c.renk}" data-k="${c.id}"><svg viewBox="0 0 96 96">${CAT_ICON[c.id] || ''}</svg>${esc(c.ad)}<small>${count(c.id)} soru</small></button>`).join('')}
     </div></div>`);
   app.querySelectorAll('.cat').forEach(b => b.onclick = () => {
     sfx('tap');
@@ -257,7 +250,7 @@ function quizQ() {
     ${prog(g.i, g.list.length)}
     <div class="qcard">
       <div class="qtop"><span class="tag" style="--c:${c.renk}">${esc(c.ad)}</span>
-        ${g.timed ? `<div class="ring" id="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="24" fill="none" stroke="#3a3540" stroke-width="7"/><circle id="rc" cx="29" cy="29" r="24" fill="none" stroke="#2ec4b6" stroke-width="7" stroke-width="6" stroke-linecap="round" stroke-dasharray="${RING}" stroke-dashoffset="0"/></svg><b id="rt">20</b></div>` : ''}</div>
+        ${g.timed ? `<div class="ring" id="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="24" fill="none" stroke="#e8dfcd" stroke-width="5"/><circle id="rc" cx="29" cy="29" r="24" fill="none" stroke="#1f6b6f" stroke-width="5" stroke-linecap="round" stroke-dasharray="${RING}" stroke-dashoffset="0"/></svg><b id="rt">20</b></div>` : ''}</div>
       <p class="q">${esc(q.q)}</p>
       <div class="opts">${g.opts.map((o, k) => `<button class="opt" data-i="${k}"><i>${LET[k]}</i>${esc(o.t)}</button>`).join('')}</div>
       <div id="after"></div>
@@ -275,7 +268,7 @@ function quizQ() {
   if (g.timed) tick = setInterval(() => {
     g.left -= .1;
     const rc = $('rc'), rt = $('rt');
-    if (rc) { rc.setAttribute('stroke-dashoffset', RING * (1 - Math.max(0, g.left) / 20)); rc.setAttribute('stroke', g.left < 6 ? '#ff5a36' : g.left < 11 ? '#ffc93c' : '#2ec4b6'); }
+    if (rc) { rc.setAttribute('stroke-dashoffset', RING * (1 - Math.max(0, g.left) / 20)); rc.setAttribute('stroke', g.left < 6 ? '#b23a3a' : g.left < 11 ? '#c49a45' : '#1f6b6f'); }
     if (rt) { const n = Math.ceil(Math.max(0, g.left)); if (rt.textContent != n) { rt.textContent = n; if (n <= 5 && n > 0) sfx('tick'); } $('ring').classList.toggle('low', g.left < 6); }
     if (g.left <= 0) quizAnswer(-1);
   }, 100);
@@ -317,7 +310,7 @@ function matchStart(setIdx) {
         <div class="col"><h3>${esc(set.sol)}</h3>${L.map(i => `<button class="tile" data-s="L" data-i="${i}">${esc(pairs[i][0])}</button>`).join('')}</div>
         <div class="col"><h3>${esc(set.sag)}</h3>${R.map(i => `<button class="tile" data-s="R" data-i="${i}">${esc(pairs[i][1])}</button>`).join('')}</div>
       </div>
-      <h3 style="margin-top:26px;font:800 15px Nunito,sans-serif;color:var(--soft)">Başka bir set seç</h3>
+      <h3 style="margin-top:26px;font:800 15px Manrope,sans-serif;color:var(--soft)">Başka bir set seç</h3>
       <div class="chips">${D.eslestir.map((s, k) => `<button data-set="${k}" ${k === si ? 'disabled' : ''}>${esc(s.ad)}</button>`).join('')}</div>
     </div>`);
   app.querySelectorAll('[data-set]').forEach(b => b.onclick = () => matchStart(+b.dataset.set));
@@ -517,7 +510,7 @@ function profile() {
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><span class="pill fire">${FIRE} ${S.daily.streak} gün seri</span><span class="pill" style="color:var(--ink)">${Object.values(S.played).reduce((a, b) => a + b, 0)} oyun oynandı</span></div></div></div>
     <h2 style="margin-top:40px">En iyi skorlar</h2>
     <div class="bests">${[...GAMES, DAILY].map(g => { const b = S.best[g.id], st = starsFor(b, MAX[g.id]); return `<div style="--c:${g.c}"><span>${g.id === 'gunluk' ? 'Günün turu' : g.ad}</span><b>${b ?? '–'}</b><span class="stars">${[1, 2, 3].map(k => A.star(k <= st)).join('')}</span></div>`; }).join('')}</div>
-    <h2 style="margin-top:40px">Rozetler <small style="font:700 18px Nunito,sans-serif;color:var(--soft)">${S.badges.length}/${D.rozetler.length}</small></h2>
+    <h2 style="margin-top:40px">Rozetler <small style="font:700 18px Manrope,sans-serif;color:var(--soft)">${S.badges.length}/${D.rozetler.length}</small></h2>
     <div class="badges">${D.rozetler.map((b, i) => { const on = S.badges.includes(b.id); return `<div class="badge ${on ? '' : 'off'}">${A.badge(i, on)}<div><b>${esc(b.ad)}</b><span>${esc(b.a)}</span></div></div>`; }).join('')}</div>
     <div class="row" style="margin-top:40px"><button class="btn alt" id="reset">İlerlemeyi sıfırla</button></div>
   </div></section>`;
