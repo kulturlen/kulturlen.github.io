@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MBB · Monogram seçenekleri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(ellipse at 50% 0%,#1b3156 0%,#0d1a30 60%,#08111f 100%);color:#f6efe0;font-family:Manrope,system-ui,sans-serif;min-height:100vh;padding:34px 16px 60px}
+h1{font-family:Cinzel,serif;font-weight:700;letter-spacing:.18em;text-align:center;font-size:20px;color:#e2c27d}
+p.sub{text-align:center;opacity:.75;margin:8px 0 28px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;max-width:1180px;margin:0 auto}
+.card{position:relative;border:1px solid rgba(226,194,125,.35);border-radius:18px;padding:20px 18px 18px;background:
+ radial-gradient(circle at 50% 42%,rgba(196,154,69,.14),transparent 62%),
+ linear-gradient(180deg,#132645,#0c182c);box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 0 0 4px rgba(13,26,48,.9),inset 0 0 0 5px rgba(226,194,125,.18)}
+.card svg{display:block;width:100%;height:auto}
+.lbl{display:flex;align-items:center;gap:10px;margin-top:10px}
+.lbl b{font-family:Cinzel,serif;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#e2c27d,#a87c32);color:#13233f;font-size:16px;flex:none}
+.lbl span{font-size:14px;line-height:1.35}
+.lbl span strong{display:block;font-family:Cinzel,serif;letter-spacing:.08em;color:#e2c27d;font-size:14px}
+.shine{animation:sh 4.5s ease-in-out infinite}
+@keyframes sh{0%,55%{transform:translateX(-420px)}85%,100%{transform:translateX(420px)}}
+</style>
+</head>
+<body>
+<h1>MBB · ÜÇ SEÇENEK</h1>
+<p class="sub">Hepsi elle çizildi, hazır yazı tipi yok. Beğendiğinin harfini söyle, girişe onu koyalım.</p>
+
+<svg width="0" height="0" style="position:absolute">
+ <defs>
+  <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+   <stop offset="0" stop-color="#fbeec2"/><stop offset=".3" stop-color="#e8c77f"/>
+   <stop offset=".55" stop-color="#c49a45"/><stop offset=".78" stop-color="#8a6526"/>
+   <stop offset="1" stop-color="#e0bb70"/>
+  </linearGradient>
+  <linearGradient id="gh" x1="0" y1="0" x2="1" y2="0">
+   <stop offset="0" stop-color="#e2c27d" stop-opacity="0"/><stop offset=".5" stop-color="#e2c27d"/><stop offset="1" stop-color="#e2c27d" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+   <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff8e0" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="bevel" x="-10%" y="-10%" width="120%" height="130%">
+   <feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b"/>
+   <feSpecularLighting in="b" surfaceScale="3.5" specularConstant=".9" specularExponent="22" lighting-color="#fff6da" result="s">
+    <fePointLight x="-60" y="-120" z="220"/>
+   </feSpecularLighting>
+   <feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/>
+   <feComposite in="SourceGraphic" in2="s2" operator="arithmetic" k1="0" k2="1" k3=".75" k4="0" result="lit"/>
+   <feDropShadow in="lit" dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".55"/>
+  </filter>
+
+  <!-- A-style serif letters (cap height 120) -->
+  <g id="M">
+   <path d="M10,0H16V120H10Z"/>
+   <path d="M11,0H31L62,120H51Z"/>
+   <path d="M52,120H58L97,0H92Z"/>
+   <path d="M92,0H110V120H92Z"/>
+   <path d="M0,0H16V3H0Z"/><path d="M0,117H26V120H0Z"/>
+   <path d="M84,0H92V3H84Z"/><path d="M84,117H92V120H84Z"/>
+  </g>
+  <g id="Bw"><!-- B bowls only, stem edge at x=18 relative -->
+   <path fill-rule="evenodd" d="M18,0H48C80,0 90,14 90,28C90,44 78,56 48,56H18Z M18,4H46C68,4 74,14 74,28C74,44 66,52 46,52H18Z"/>
+   <path fill-rule="evenodd" d="M18,54H54C88,54 100,70 100,87C100,106 86,120 54,120H18Z M18,58H52C76,58 84,70 84,87C84,104 74,116 52,116H18Z"/>
+  </g>
+  <g id="B">
+   <path d="M0,0H18V120H0Z"/><path d="M-8,0H18V3H-8Z"/><path d="M-8,117H18V120H-8Z"/>
+   <use href="#Bw"/>
+  </g>
+  <g id="Mfull"><use href="#M"/><path d="M110,0H118V3H110Z"/><path d="M110,117H118V120H110Z"/></g>
+ </defs>
+</svg>
+
+<div class="grid">
+
+ <!-- A: bağlı harfler -->
+ <div class="card">
+  <svg viewBox="0 0 400 260">
+   <defs><clipPath id="cA"><g transform="translate(44,62)"><use href="#M"/><use href="#Bw" transform="translate(92,0)"/><use href="#B" transform="translate(212,0)"/></g></clipPath></defs>
+   <g fill="url(#g)" filter="url(#bevel)" transform="translate(44,62)">
+    <use href="#M"/>
+    <use href="#Bw" transform="translate(92,0)"/>
+    <use href="#B" transform="translate(212,0)"/>
+   </g>
+   <g clip-path="url(#cA)"><rect class="shine" x="0" y="0" width="70" height="260" fill="url(#beam)" transform="skewX(-18)"/></g>
+   <path d="M60,206 C140,222 270,196 344,206" fill="none" stroke="url(#gh)" stroke-width="1.6"/>
+   <path d="M200,199 l6,7 -6,7 -6,-7z" fill="#e2c27d"/>
+   <path d="M120,40H280" stroke="url(#gh)" stroke-width="1"/>
+  </svg>
+  <div class="lbl"><b>A</b><span><strong>Bağlı harfler</strong>M'nin sağ ayağı ilk B'ye dönüşüyor, ince ve kalın çizgili klasik kesim.</span></div>
+ </div>
+
+ <!-- B: arma -->
+ <div class="card">
+  <svg viewBox="0 0 400 260">
+   <defs><clipPath id="cB"><g transform="translate(166,44) scale(.62)"><use href="#Mfull"/></g><g transform="translate(144,138) scale(.5)"><use href="#B"/><use href="#B" transform="translate(116,0)"/></g></clipPath></defs>
+   <g fill="none" stroke="url(#g)">
+    <circle cx="200" cy="130" r="116" stroke-width="5"/>
+    <circle cx="200" cy="130" r="106" stroke-width="1.2"/>
+    <circle cx="200" cy="130" r="100" stroke-width=".8" stroke-dasharray="2 5"/>
+   </g>
+   <!-- laurel -->
+   <g fill="url(#g)" transform="translate(200,130) scale(1.13) translate(-200,-130)">
+    <g id="lf"><path d="M200,226 C170,222 132,200 120,160" fill="none" stroke="url(#g)" stroke-width="2"/>
+     <ellipse cx="174" cy="219" rx="9" ry="3.6" transform="rotate(-20 174 219)"/>
+     <ellipse cx="156" cy="210" rx="9" ry="3.6" transform="rotate(-35 156 210)"/>
+     <ellipse cx="141" cy="197" rx="9" ry="3.6" transform="rotate(-50 141 197)"/>
+     <ellipse cx="130" cy="181" rx="9" ry="3.6" transform="rotate(-65 130 181)"/>
+     <ellipse cx="123" cy="165" rx="8" ry="3.2" transform="rotate(-78 123 165)"/>
+     <ellipse cx="166" cy="224" rx="8" ry="3" transform="rotate(10 166 224)"/>
+     <ellipse cx="146" cy="216" rx="8" ry="3" transform="rotate(-8 146 216)"/>
+     <ellipse cx="132" cy="203" rx="8" ry="3" transform="rotate(-25 132 203)"/>
+    </g>
+    <use href="#lf" transform="translate(400,0) scale(-1,1)"/>
+   </g>
+   <g fill="url(#g)">
+    <path d="M200,6 l4,9 10,1 -7.5,6.5 2.5,9.5 -9,-5 -9,5 2.5,-9.5 -7.5,-6.5 10,-1z"/>
+   </g>
+   <g fill="url(#g)" filter="url(#bevel)">
+    <g transform="translate(166,44) scale(.62)"><use href="#Mfull"/></g>
+    <path d="M150,127H250" stroke="url(#g)" stroke-width="1.2"/>
+    <path d="M200,121 l5,6 -5,6 -5,-6z"/>
+    <g transform="translate(144,138) scale(.5)"><use href="#B"/><use href="#B" transform="translate(116,0)"/></g>
+   </g>
+   <g clip-path="url(#cB)"><rect class="shine" x="0" y="0" width="60" height="260" fill="url(#beam)" transform="skewX(-18)"/></g>
+  </svg>
+  <div class="lbl"><b>B</b><span><strong>Arma</strong>Altın halkalı mühür içinde üstte M, altta BB; defne dalları ve yıldız.</span></div>
+ </div>
+
+ <!-- C: modern keskin -->
+ <div class="card">
+  <svg viewBox="0 0 400 260">
+   <defs>
+    <g id="C">
+     <path d="M6,126V6L56,92L106,6V126"/>
+     <path d="M106,6H150L172,28V44L154,62H106 M154,62L178,84V104L156,126H106"/>
+     <path d="M204,6V126 M204,6H248L270,28V44L252,62H204 M252,62L276,84V104L254,126H204"/>
+    </g>
+    <clipPath id="cC"><rect x="0" y="0" width="400" height="260"/></clipPath>
+   </defs>
+   <g transform="translate(57,64)">
+    <g fill="none" stroke="url(#g)" stroke-width="14" stroke-linejoin="miter" stroke-miterlimit="10" stroke-linecap="square" filter="url(#bevel)"><use href="#C"/></g>
+    <g fill="none" stroke="#0d1a30" stroke-width="2.2" stroke-linejoin="miter" stroke-miterlimit="10" stroke-linecap="square" opacity=".9"><use href="#C"/></g>
+    <g fill="none" stroke="url(#beam)" stroke-width="14" stroke-linejoin="miter" stroke-linecap="square" opacity=".0"><use href="#C"/></g>
+   </g>
+   <path d="M57,40H343 M57,220H343" stroke="url(#gh)" stroke-width="1"/>
+   <path d="M200,33 l7,7 -7,7 -7,-7z M200,213 l7,7 -7,7 -7,-7z" fill="#e2c27d"/>
+  </svg>
+  <div class="lbl"><b>C</b><span><strong>Modern keskin</strong>Senin örneğine en yakın: köşeli, tek kalınlık, ortasından ince oyuk çizgi.</span></div>
+ </div>
+
+</div>
+</body>
+</html>
