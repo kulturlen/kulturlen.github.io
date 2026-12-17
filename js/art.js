@@ -95,7 +95,7 @@ window.KA = (() => {
     return `<svg viewBox="0 0 58 58" aria-hidden="true"><path d="M29 2l7 6 9-1 3 9 8 5-3 9 3 9-8 5-3 9-9-1-7 6-7-6-9 1-3-9-8-5 3-9-3-9 8-5 3-9 9 1z" fill="${c}"/><circle cx="29" cy="29" r="16" fill="#fff" opacity="${on ? .95 : .5}"/><path d="M29 19l3 6.5 7 .8-5.2 4.8 1.4 7L29 34.6l-6.2 3.5 1.4-7L19 26.3l7-.8z" fill="${c}"/></svg>`;
   };
 
-  const logo = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#ff5a3c"/><path d="M32 8l6 17 17 7-17 7-6 17-6-17-17-7 17-7z" fill="#fff"/><circle cx="32" cy="32" r="6" fill="#2342b8"/></svg>`;
+  const logo = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d8d"/><stop offset=".5" stop-color="#7c5cff"/><stop offset="1" stop-color="#4de1ff"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lg)"/><path d="M32 12l5 15 15 5-15 5-5 15-5-15-15-5 15-5z" fill="#fff"/></svg>`;
 
   return { city, sky, tile, G, cal, star, trophy, avatar, emblem, badge, logo };
 })();

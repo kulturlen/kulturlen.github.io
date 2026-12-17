@@ -13,6 +13,7 @@ const seeded = str => { let h = 1779033703; for (const c of str) h = Math.imul(h
 const cat = id => D.kategoriler.find(c => c.id === id);
 const $ = id => document.getElementById(id);
 const LET = 'ABCD';
+const RING = 2 * Math.PI * 24;
 
 let toastT;
 const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800); };
@@ -24,6 +25,21 @@ try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}'));
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const level = () => { let i = 0; D.seviyeler.forEach((l, k) => { if (S.xp >= l.xp) i = k; }); return i; };
 const award = id => { if (!S.badges.includes(id)) { S.badges.push(id); const b = D.rozetler.find(x => x.id === id); setTimeout(() => { toast('Yeni rozet: ' + b.ad); sfx('badge'); }, 700); } };
+
+
+/* ---------- tekrar önleme: son görülenler en sona ---------- */
+const idOf = x => Array.isArray(x) ? x[0] : x.q || x.s || (Array.isArray(x.o) ? x.o[0] : x.o);
+function fresh(key, pool, mark, cap = pool.length) {
+  S.seen = S.seen || {};
+  const seen = S.seen[key] || [], ids = pool.map(idOf);
+  const unseen = shuffle(pool.filter((x, i) => !seen.includes(ids[i])));
+  const old = seen.map(k => pool[ids.indexOf(k)]).filter(Boolean);
+  const out = [...unseen, ...old];
+  const used = out.slice(0, mark).map(idOf);
+  S.seen[key] = [...seen.filter(k => !used.includes(k)), ...used].slice(-Math.max(1, Math.floor(cap * .8)));
+  save();
+  return out;
+}
 
 /* ---------- ses ---------- */
 let AC;
@@ -47,7 +63,7 @@ let parts = [], raf = 0;
 function confetti(n = 120, x = .5, y = .35) {
   if (RM) return;
   const W = fx.width = innerWidth * devicePixelRatio, H = fx.height = innerHeight * devicePixelRatio;
-  const cols = ['#ff5a3c', '#ffb347', '#14b0a4', '#2342b8', '#7a5bd6', '#ffffff'];
+  const cols = ['#ff4d8d', '#ff9a3c', '#4de1ff', '#7c5cff', '#1fd18a', '#ffffff'];
   for (let i = 0; i < n; i++) parts.push({ x: W * x, y: H * y, vx: (Math.random() - .5) * 26 * devicePixelRatio, vy: (-Math.random() * 22 - 6) * devicePixelRatio, s: (6 + Math.random() * 8) * devicePixelRatio, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[i % cols.length], life: 120 + Math.random() * 60 });
   if (!raf) raf = requestAnimationFrame(step);
 }
@@ -63,15 +79,25 @@ function step() {
 }
 
 /* ---------- oyun listesi ---------- */
+const OI = {
+  yarisma: '<circle cx="50" cy="50" r="38"/><path d="M38 40a12 12 0 1 1 17 11c-4 2-5 5-5 9M50 72v1"/>',
+  eslestir: '<rect x="12" y="16" width="32" height="40" rx="8"/><rect x="56" y="44" width="32" height="40" rx="8"/><path d="M44 36h12a8 8 0 0 1 8 8"/>',
+  yil: '<path d="M28 12h44M28 88h44M32 12c0 22 18 26 18 38S32 66 32 88M68 12c0 22-18 26-18 38s18 16 18 38"/>',
+  atasozu: '<path d="M14 20h56a8 8 0 0 1 8 8v36a8 8 0 0 1-8 8H40L24 86V72H14z"/><path d="M28 38h36M28 52h22"/>',
+  kimbu: '<circle cx="42" cy="42" r="26"/><path d="M62 62l24 24M34 36a9 9 0 0 1 16 0c0 6-8 6-8 12"/>',
+  hizli: '<path d="M56 8L22 56h24l-6 36 36-50H52z"/>',
+  gunluk: '<rect x="14" y="22" width="72" height="66" rx="12"/><path d="M14 42h72M34 12v18M66 12v18M40 62l8 8 14-16"/>'
+};
+const oi = (id, cls = '') => `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true">${OI[id]}</svg>`;
 const GAMES = [
-  { id: 'yarisma', ad: 'Bilgi yarışması', a: 'Kategori seç, 10 soruda süreyle yarış. Yarı yarıya ve pas jokerlerin var.', c: 'linear-gradient(135deg,#ff5a3c,#ff9a3c)', s: '#ff5a3c' },
-  { id: 'eslestir', ad: 'Eşleştir', a: 'Eserleri yazarlarıyla, ülkeleri başkentleriyle, şehirleri lezzetleriyle buluştur.', c: 'linear-gradient(135deg,#0f8f86,#3fd0c2)', s: '#14b0a4' },
-  { id: 'yil', ad: 'Hangi yıl?', a: 'Olayın yılını zaman çizelgesinde tahmin et. Ne kadar yakınsan o kadar puan.', c: 'linear-gradient(135deg,#2342b8,#4f8ef0)', s: '#2342b8' },
-  { id: 'atasozu', ad: 'Atasözünü tamamla', a: 'Eksik kelimeyi bul, atasözü yerine otursun.', c: 'linear-gradient(135deg,#e08a10,#ffc65c)', s: '#e39a1c' },
-  { id: 'kimbu', ad: 'Kim bu?', a: 'İpuçları birer birer açılır. Ne kadar erken bilirsen o kadar çok puan.', c: 'linear-gradient(135deg,#5a37b8,#9b7cf0)', s: '#7a5bd6' },
-  { id: 'hizli', ad: 'Hızlı tur', a: '60 saniyede olabildiğince çok "doğru mu, yanlış mı?" cevapla.', c: 'linear-gradient(135deg,#c2336b,#ff6f91)', s: '#c2336b' }
+  { id: 'yarisma', ad: 'Bilgi yarışması', a: '6 kategori, 180 soru. Süreyle yarış, jokerlerini akıllı kullan.', c: 'linear-gradient(135deg,#ff4d8d,#ff9a3c)', s: '#ff4d8d' },
+  { id: 'eslestir', ad: 'Eşleştir', a: '10 farklı set: eser ve yazar, ülke ve para birimi, bilim insanı ve buluşu…', c: 'linear-gradient(135deg,#7c5cff,#4de1ff)', s: '#7c5cff' },
+  { id: 'yil', ad: 'Hangi yıl?', a: 'Olayın yılını zaman çizelgesinde tahmin et. Ne kadar yakınsan o kadar puan.', c: 'linear-gradient(135deg,#14a3a3,#1fd18a)', s: '#1fd18a' },
+  { id: 'atasozu', ad: 'Atasözünü tamamla', a: 'Eksik kelimeyi bul, atasözü yerine otursun.', c: 'linear-gradient(135deg,#ff9a3c,#ffd36b)', s: '#ff9a3c' },
+  { id: 'kimbu', ad: 'Kim bu?', a: 'İpuçları birer birer açılır. Ne kadar erken bilirsen o kadar çok puan.', c: 'linear-gradient(135deg,#5b3df5,#b26bff)', s: '#b26bff' },
+  { id: 'hizli', ad: 'Hızlı tur', a: '60 saniyede olabildiğince çok "doğru mu, yanlış mı?" cevapla.', c: 'linear-gradient(135deg,#ff4d6a,#ff4dd2)', s: '#ff4d6a' }
 ];
-const DAILY = { id: 'gunluk', ad: 'Günün kültür turu', c: 'linear-gradient(135deg,#0f8f86,#3fd0c2)', s: '#14b0a4' };
+const DAILY = { id: 'gunluk', ad: 'Günün kültür turu', c: 'linear-gradient(135deg,#14a3a3,#4de1ff)', s: '#4de1ff' };
 const MAX = { yarisma: 200, eslestir: 100, yil: 600, atasozu: 80, kimbu: 200, hizli: 300, gunluk: 50 };
 const starsFor = (sc, mx) => !sc ? 0 : sc / mx >= .8 ? 3 : sc / mx >= .45 ? 2 : 1;
 
@@ -98,8 +124,8 @@ $('mute').onclick = () => { S.mute = !S.mute; save(); nav(); if (!S.mute) sfx('t
 document.querySelector('.logo').insertAdjacentHTML('afterbegin', A.logo);
 
 function stage(g, inner) {
-  app.innerHTML = `<section class="band ghead" style="background:${g.c}"><div class="wrap">
-      ${A.G[g.id] ? A.G[g.id].replace('<svg', '<svg class="gi"') : A.cal(new Date().getDate())}
+  app.innerHTML = `<section class="band ghead" style="--g:${g.c}"><div class="wrap">
+      <span class="gi">${oi(g.id in OI ? g.id : 'gunluk')}</span>
       <div><button class="back" data-go="">← Tüm oyunlar</button><h1>${esc(g.ad)}</h1></div>
     </div></section>
     <div class="stage">${inner}</div>`;
@@ -116,25 +142,33 @@ const FIRE = '<svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 
 function home() {
   const lv = D.seviyeler[level()];
   const doneToday = S.daily.last === today();
+  const total = D.sorular.length + D.yillar.length + D.atasozleri.length + D.kimbu.length + D.dy.length + D.eslestir.reduce((a, x) => a + x.ciftler.length, 0);
   app.innerHTML = `
-  <section class="band hero">
-    ${A.sky()}
-    <div class="wrap">
-      <div>
-        <h1>Kültürünü oyunla tazele</h1>
-        <p>Tarihten edebiyata, Anadolu mutfağından dünya sanatına; altı farklı oyunla bilgini sına, XP topla, rozetleri aç.</p>
-        <div class="stats">
-          <div class="stat"><b>${S.xp}</b><span>XP · ${esc(lv.ad)}</span></div>
-          <div class="stat"><b>${S.badges.length}/${D.rozetler.length}</b><span>rozet</span></div>
-          <div class="stat"><b>${S.daily.streak}</b><span>günlük seri</span></div>
-        </div>
-        <a class="cta" href="#yarisma"><svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg>Hemen oyna</a>
+  <section class="band hero"><div class="wrap">
+    <div>
+      <span class="kicker"><i></i>${Math.floor(total / 50) * 50}+ soru · 6 oyun · her gün yeni tur</span>
+      <h1>Kültürünü <span class="grad">seviyele</span></h1>
+      <p>Tarihten edebiyata, Anadolu mutfağından dünya sanatına. Süreyle yarış, seri yap, rozetleri topla.</p>
+      <div class="stats">
+        <div class="stat"><b>${S.xp}</b><span>XP · ${esc(lv.ad)}</span></div>
+        <div class="stat"><b>${S.badges.length}/${D.rozetler.length}</b><span>rozet</span></div>
+        <div class="stat"><b>${S.daily.streak}</b><span>günlük seri</span></div>
       </div>
-      <div class="tilecard"><div class="floaty">${A.tile()}</div></div>
+      <a class="cta" href="#yarisma"><svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg>Hemen oyna</a>
     </div>
-    ${A.city()}
-  </section>
-  <section class="band daily"><div class="wrap">
+    <div class="stagepic">
+      <span class="blob a"></span><span class="blob b"></span><span class="blob c"></span>
+      <div class="glass demo">
+        <div class="qtop"><span class="tag" style="--c:#ff4d8d">Sanat · 3/10</span>
+          <div class="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="24" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="6"/><circle cx="29" cy="29" r="24" fill="none" stroke="#4de1ff" stroke-width="6" stroke-linecap="round" stroke-dasharray="${RING}" stroke-dashoffset="${RING * .3}"/></svg><b>14</b></div></div>
+        <p class="q">“Yıldızlı Gece” tablosu kime aittir?</p>
+        <div class="opts"><button class="opt" tabindex="-1"><i>A</i>Monet</button><button class="opt ok" tabindex="-1"><i>B</i>Van Gogh</button><button class="opt" tabindex="-1"><i>C</i>Cézanne</button><button class="opt" tabindex="-1"><i>D</i>Munch</button></div>
+        <span class="glass chipf x">${FIRE} 5 seri</span>
+        <span class="glass chipf y" style="color:#1fd18a">+17 XP</span>
+      </div>
+    </div>
+  </div></section>
+  <section class="band daily"><div class="wrap glass">
     <div class="txt">${A.cal(new Date().getDate())}<div><h2 style="margin:0 0 6px">Günün kültür turu</h2><p>${doneToday ? 'Bugünün turunu bitirdin. Yarın yeni sorular seni bekliyor.' : 'Herkese aynı 5 soru, günde bir kez. Seriyi bozma.'}</p></div></div>
     <a class="cta" href="#gunluk">${doneToday ? 'Sonucuma bak' : 'Turu başlat'}</a>
   </div></section>
@@ -142,11 +176,9 @@ function home() {
     <h2>Oyunlar</h2>
     <div class="games">${GAMES.map(g => {
       const b = S.best[g.id], st = starsFor(b, MAX[g.id]);
-      return `<a class="game" href="#${g.id}">
-        <div class="gart" style="background:${g.c}">${A.G[g.id]}</div>
-        <div class="gbody"><h3>${g.ad}</h3><p>${g.a}</p>
-          <div class="gfoot"><span>${b != null ? `<span class="stars">${[1, 2, 3].map(k => A.star(k <= st)).join('')}</span> Rekor ${b}` : 'Yeni'}</span><span class="play" style="background:${g.s}">Oyna</span></div>
-        </div></a>`;
+      return `<a class="game" href="#${g.id}" style="background:${g.c}">${oi(g.id, 'bigi')}
+        <h3>${g.ad}</h3><p>${g.a}</p>
+        <div class="gfoot"><span>${b != null ? `<span class="stars">${[1, 2, 3].map(k => A.star(k <= st)).join('')}</span> Rekor ${b}` : 'Henüz oynamadın'}</span><span class="play">Oyna →</span></div></a>`;
     }).join('')}</div>
   </div></section>`;
 }
@@ -201,20 +233,19 @@ const CAT_ICON = {
 function quizMenu() {
   const g = GAMES[0];
   const count = k => D.sorular.filter(q => !k || q.k === k).length;
-  const grad = c => `linear-gradient(135deg,${c},color-mix(in srgb,${c} 60%,#fff))`;
+  const grad = c => `linear-gradient(135deg,color-mix(in srgb,${c} 85%,#000),color-mix(in srgb,${c} 65%,#fff))`;
   stage(g, `<div class="qcard"><h2>Bir kategori seç</h2><p style="color:var(--soft);margin-top:-4px">Her soru için 20 saniyen var. Hızlı cevap bonus getirir, üst üste doğrular seri yapar.</p>
     <div class="cats">
-      <button class="cat" style="background:${grad('#2342b8')}" data-k=""><svg viewBox="0 0 96 96">${CAT_ICON['']}</svg>Karışık<small>${count()} soru</small></button>
+      <button class="cat" style="background:linear-gradient(135deg,#7c5cff,#4de1ff)" data-k=""><svg viewBox="0 0 96 96">${CAT_ICON['']}</svg>Karışık<small>${count()} soru</small></button>
       ${D.kategoriler.map(c => `<button class="cat" style="background:${grad(c.renk)}" data-k="${c.id}"><svg viewBox="0 0 96 96">${CAT_ICON[c.id] || ''}</svg>${esc(c.ad)}<small>${count(c.id)} soru</small></button>`).join('')}
     </div></div>`);
   app.querySelectorAll('.cat').forEach(b => b.onclick = () => {
     sfx('tap');
-    const list = shuffle(D.sorular.filter(q => !b.dataset.k || q.k === b.dataset.k));
+    const list = fresh('sorular', D.sorular.filter(q => !b.dataset.k || q.k === b.dataset.k), 10, D.sorular.length);
     quizPlay({ g, id: 'yarisma', list: list.slice(0, 10), spare: list.slice(10), timed: true, jokers: true, again: () => { route(); setTimeout(() => app.querySelector(`.cat[data-k="${b.dataset.k}"]`)?.click()); } });
   });
 }
 function quizPlay(cfg) { G = { ...cfg, i: 0, score: 0, right: 0, streak: 0, half: cfg.jokers, pass: cfg.jokers }; quizQ(); }
-const RING = 2 * Math.PI * 24;
 function quizQ() {
   stop();
   const g = G, q = g.list[g.i], c = cat(q.k);
@@ -224,8 +255,8 @@ function quizQ() {
     ${hud(`Soru ${g.i + 1}/${g.list.length}`, `<span style="display:flex;gap:8px">${g.streak >= 2 ? `<span class="pill fire">${FIRE} ${g.streak} seri</span>` : ''}<span class="pill">${g.score} puan</span></span>`)}
     ${prog(g.i, g.list.length)}
     <div class="qcard">
-      <div class="qtop"><span class="tag" style="background:${c.renk}">${esc(c.ad)}</span>
-        ${g.timed ? `<div class="ring" id="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="24" fill="none" stroke="var(--line)" stroke-width="6"/><circle id="rc" cx="29" cy="29" r="24" fill="none" stroke="#14b0a4" stroke-width="6" stroke-linecap="round" stroke-dasharray="${RING}" stroke-dashoffset="0"/></svg><b id="rt">20</b></div>` : ''}</div>
+      <div class="qtop"><span class="tag" style="--c:${c.renk}">${esc(c.ad)}</span>
+        ${g.timed ? `<div class="ring" id="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="24" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="6"/><circle id="rc" cx="29" cy="29" r="24" fill="none" stroke="#4de1ff" stroke-width="6" stroke-linecap="round" stroke-dasharray="${RING}" stroke-dashoffset="0"/></svg><b id="rt">20</b></div>` : ''}</div>
       <p class="q">${esc(q.q)}</p>
       <div class="opts">${g.opts.map((o, k) => `<button class="opt" data-i="${k}"><i>${LET[k]}</i>${esc(o.t)}</button>`).join('')}</div>
       <div id="after"></div>
@@ -243,7 +274,7 @@ function quizQ() {
   if (g.timed) tick = setInterval(() => {
     g.left -= .1;
     const rc = $('rc'), rt = $('rt');
-    if (rc) { rc.setAttribute('stroke-dashoffset', RING * (1 - Math.max(0, g.left) / 20)); rc.setAttribute('stroke', g.left < 6 ? '#e23b2c' : g.left < 11 ? '#ffb347' : '#14b0a4'); }
+    if (rc) { rc.setAttribute('stroke-dashoffset', RING * (1 - Math.max(0, g.left) / 20)); rc.setAttribute('stroke', g.left < 6 ? '#ff4d6a' : g.left < 11 ? '#ff9a3c' : '#4de1ff'); }
     if (rt) { const n = Math.ceil(Math.max(0, g.left)); if (rt.textContent != n) { rt.textContent = n; if (n <= 5 && n > 0) sfx('tick'); } $('ring').classList.toggle('low', g.left < 6); }
     if (g.left <= 0) quizAnswer(-1);
   }, 100);
@@ -273,7 +304,7 @@ function quizAnswer(k) {
 /* ---------- 2) eşleştir ---------- */
 function matchStart(setIdx) {
   const si = typeof setIdx === 'number' ? setIdx : Math.floor(Math.random() * D.eslestir.length);
-  const set = D.eslestir[si], pairs = pick(set.ciftler, 5);
+  const set = D.eslestir[si], pairs = shuffle(fresh('es-' + set.ad, set.ciftler, 5).slice(0, 5));
   G = { set, si, pairs, done: [], sel: null, miss: 0, t0: Date.now() };
   const L = shuffle(pairs.map((p, i) => i)), R = shuffle(pairs.map((p, i) => i));
   stage(GAMES[1], `
@@ -320,7 +351,7 @@ function matchTap(b) {
 
 /* ---------- 3) hangi yıl ---------- */
 const YMIN = 1000, YMAX = 2025;
-function yearStart() { G = { list: pick(D.yillar, 6), i: 0, score: 0 }; yearQ(); }
+function yearStart() { G = { list: fresh('yil', D.yillar, 6).slice(0, 6), i: 0, score: 0 }; yearQ(); }
 function yearQ() {
   const g = G, e = g.list[g.i];
   g.guess = 1700;
@@ -359,7 +390,7 @@ function yearQ() {
 }
 
 /* ---------- 4) atasözü ---------- */
-function provStart() { G = { list: pick(D.atasozleri, 8), i: 0, score: 0, right: 0 }; provQ(); }
+function provStart() { G = { list: fresh('ata', D.atasozleri, 8).slice(0, 8), i: 0, score: 0, right: 0 }; provQ(); }
 function provQ() {
   const g = G, p = g.list[g.i];
   g.opts = shuffle([p.c, ...pick(D.atasozleri.filter(x => x.c !== p.c).map(x => x.c), 3)]); g.locked = false;
@@ -386,7 +417,7 @@ function provQ() {
 }
 
 /* ---------- 5) kim bu ---------- */
-function whoStart() { G = { list: pick(D.kimbu, 5), i: 0, score: 0 }; whoQ(); }
+function whoStart() { G = { list: fresh('kim', D.kimbu, 5).slice(0, 5), i: 0, score: 0 }; whoQ(); }
 function whoQ() {
   const g = G, w = g.list[g.i];
   g.shown = 1; g.locked = false; g.opts = shuffle(w.o.map((t, k) => ({ t, ok: k === 0 })));
@@ -422,7 +453,7 @@ function whoQ() {
 
 /* ---------- 6) hızlı tur ---------- */
 function blitzStart() {
-  G = { list: shuffle(D.dy), i: 0, right: 0, wrong: 0, left: 60, on: false };
+  G = { list: fresh('dy', D.dy, 25), i: 0, right: 0, wrong: 0, left: 60, on: false };
   stage(GAMES[5], `
     ${hud(`<span id="bst">0 doğru · 0 yanlış</span>`, `<span class="clock" id="clk">60</span>`)}
     <div class="qcard">

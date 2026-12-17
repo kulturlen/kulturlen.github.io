@@ -4,7 +4,7 @@ Türk ve dünya kültürünü oyunlarla öğreten, kurulum gerektirmeyen bir web
 
 ## Oyunlar
 
-- **Bilgi yarışması**: 6 kategori (tarih, coğrafya, edebiyat, sanat ve müzik, bilim, mutfak ve gelenek) ya da karışık. Soru başına 20 saniye, hız bonusu, "yarı yarıya" ve "pas" jokerleri.
+- **Bilgi yarışması**: 180 soru, 6 kategori (tarih, coğrafya, edebiyat, sanat ve müzik, bilim, mutfak ve gelenek) ya da karışık. Soru başına 20 saniye, hız bonusu, "yarı yarıya" ve "pas" jokerleri.
 - **Eşleştir**: eser ve yazar, ülke ve başkent, şehir ve lezzet, tablo ve ressam, yapı ve şehir.
 - **Hangi yıl?**: olayın yılını kaydırıcıyla tahmin et, zaman çizelgesinde farkı gör.
 - **Atasözünü tamamla**: eksik kelimeyi bul.
@@ -25,7 +25,7 @@ python3 -m http.server 8000
 
 ## İçerik ekleme
 
-Tüm sorular `js/data.js` içinde. Çoktan seçmeli sorularda **doğru cevap her zaman ilk seçenektir**; oyun seçenekleri kendisi karıştırır.
+Sorular `js/data.js` ve `js/data2.js` içinde (180 bilgi sorusu, 10 eşleştirme seti, 40 olay, 41 atasözü, 20 kişi, 60 doğru/yanlış). Oyun son görülen soruları tarayıcıda hatırlar ve önce görülmemiş olanları sorar, böylece turlar kendini tekrar etmez. Çoktan seçmeli sorularda **doğru cevap her zaman ilk seçenektir**; oyun seçenekleri kendisi karıştırır.
 
 ```js
 { k: 'tarih', q: 'Soru metni?', o: ['Doğru', 'Yanlış 1', 'Yanlış 2', 'Yanlış 3'], n: 'Cevaptan sonra gösterilen kısa bilgi.' },
@@ -38,7 +38,8 @@ GitHub Pages ile: depo ayarlarında **Pages → Branch: main / root** seç. (Öz
 ## Dosyalar
 
 - `index.html` – sayfa iskeleti
-- `css/style.css` – İznik çinisi renklerinden esinlenen tasarım, açık ve koyu tema
+- `css/style.css` – koyu, geçişli renkli, cam efektli tasarım
+- `stiller.html` – tasarım seçimi için hazırlanan 3 tarz önizlemesi
 - `js/data.js` – sorular, setler, seviyeler, rozetler
 - `js/art.js` – tüm SVG çizimler (İstanbul silüeti, çini, oyun illüstrasyonları, kupa, rozetler)
 - `js/app.js` – oyunlar, ses efektleri, konfeti ve yönlendirme (`#yarisma`, `#eslestir`, `#yil`, `#atasozu`, `#kimbu`, `#hizli`, `#gunluk`, `#profil`)
