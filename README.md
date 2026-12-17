@@ -46,4 +46,4 @@ GitHub Pages ile: depo ayarlarında **Pages → Branch: main / root** seç. (Öz
 - `js/art.js` – tüm SVG çizimler (İstanbul silüeti, çini, oyun illüstrasyonları, kupa, rozetler)
 - `js/app.js` – oyunlar, ses efektleri, konfeti ve yönlendirme (`#yarisma`, `#eslestir`, `#yil`, `#atasozu`, `#kimbu`, `#hizli`, `#gunluk`, `#profil`)
 
-`intro.html` ve `mbb-secenekler.html` yalnızca önizleme sayfalarıdır; siteye bağlı değildir.
+Giriş jeneriği `js/intro.js` içindedir ve günde bir kez oynar. `intro.html` ile `mbb-secenekler.html` önizleme sayfalarıdır.
