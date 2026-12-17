@@ -105,7 +105,7 @@
             <feComposite in="SourceGraphic" in2="specIn" operator="arithmetic" k1="0" k2="1" k3=".8" k4="0" result="lit"/>
             <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity=".45"/>
           </filter>
-          <clipPath id="clip"><text x="320" y="186" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="700" font-size="150" letter-spacing="10">MBB</text></clipPath>
+          <clipPath id="clip"><text x="320" y="186" text-anchor="middle" font-family="'Playfair Display',Georgia,serif" font-weight="700" font-size="156" letter-spacing="6">MBB</text></clipPath>
         </defs>
 
         <g class="rule"><rect x="120" y="44" width="400" height="1.4" fill="url(#ruleG)"/><rect x="160" y="50" width="320" height=".8" fill="url(#ruleG)" opacity=".6"/></g>
@@ -115,7 +115,7 @@
           <path d="M320 206l8 9-8 9-8-9z" fill="#0f1d36" stroke="#e2c27d" stroke-width="1.4"/><path d="M320 211l4 4-4 4-4-4z"/>
         </g>
         <g class="letters" filter="url(#bevel)">
-          <text x="320" y="186" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="700" font-size="150" letter-spacing="10" fill="url(#gold)">MBB</text>
+          <text x="320" y="186" text-anchor="middle" font-family="'Playfair Display',Georgia,serif" font-weight="700" font-size="156" letter-spacing="6" fill="url(#gold)">MBB</text>
         </g>
         <g clip-path="url(#clip)"><rect class="beam" x="40" y="40" width="160" height="180" fill="url(#beamG)" transform="skewX(-22)"/></g>
         <g class="flare"><ellipse cx="548" cy="72" rx="180" ry="2" fill="url(#streakG)"/><circle cx="548" cy="72" r="34" fill="url(#flareG)"/><circle cx="548" cy="72" r="3" fill="#fff"/></g>
@@ -174,7 +174,7 @@
     setTimeout(() => document.getElementById('lightA').beginElement(), 450);
     timer = setTimeout(end, 6400);
   };
-  (document.fonts ? document.fonts.load('700 150px Cinzel') : Promise.resolve()).then(start, start);
+  (document.fonts ? document.fonts.load('700 156px "Playfair Display"') : Promise.resolve()).then(start, start);
   setTimeout(start, 1200);
 </script>
 </body>
