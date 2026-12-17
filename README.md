@@ -2,6 +2,8 @@
 
 Türk ve dünya kültürünü oyunlarla öğreten, kurulum gerektirmeyen bir web sitesi. Saf HTML, CSS ve JavaScript; derleme adımı yok.
 
+Görünüm: lacivert, krem ve altın renklerde klasik bir tasarım. Logo, `js/art.js` içindeki `seal()` ile çizilen yuvarlak amblemdir (sütun, defne dalları, cami silueti, doğan güneş).
+
 ## Oyunlar
 
 - **Bilgi yarışması**: 600'ü aşkın soru (kategori başına yaklaşık 100), 6 kategori (tarih, coğrafya, edebiyat, sanat ve müzik, bilim, mutfak ve gelenek) ya da karışık. Soru başına 20 saniye, hız bonusu, "yarı yarıya" ve "pas" jokerleri.
