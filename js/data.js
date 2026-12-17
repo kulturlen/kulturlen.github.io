@@ -213,7 +213,7 @@ window.KD = {
     { id: 'hatasiz', ad: 'Keskin hafıza', a: 'Eşleştirmeyi hatasız bitir' },
     { id: 'tarihci', ad: 'Zaman yolcusu', a: 'Hangi yıl? oyununda bir yılı tam bil' },
     { id: 'dedektif', ad: 'Dedektif', a: 'Kim bu? sorusunu ilk ipucunda bil' },
-    { id: 'hizli', ad: 'Şimşek', a: 'Hızlı turda 15 doğru yap' },
+    { id: 'hizli', ad: 'Şimşek', a: 'Hızlı turda 10 doğru yap' },
     { id: 'gunluk3', ad: 'Sadık', a: 'Günün turunu 3 gün üst üste oyna' },
     { id: 'kasif', ad: 'Kâşif', a: 'Altı oyunun hepsini oyna' }
   ]

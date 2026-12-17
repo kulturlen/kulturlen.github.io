@@ -11,7 +11,7 @@ Görünüm: lacivert, krem ve altın renklerde klasik bir tasarım. Logo, `js/ar
 - **Hangi yıl?**: olayın yılını kaydırıcıyla tahmin et, zaman çizelgesinde farkı gör.
 - **Atasözünü tamamla**: eksik kelimeyi bul.
 - **Kim bu?**: ipuçları birer birer açılır, erken bilen çok puan alır.
-- **Hızlı tur**: 60 saniyede doğru mu yanlış mı (klavyeden D/Y ya da ok tuşları).
+- **Hızlı tur**: 30 saniyede doğru mu yanlış mı (klavyeden D/Y ya da ok tuşları).
 - **Günün kültür turu**: herkese aynı 5 soru, tarihe göre seçilir; günlük seri tutulur.
 - **Profil**: XP, seviyeler (Meraklı'dan Yaşayan ansiklopedi'ye), 8 rozet, en iyi skorlar.
 

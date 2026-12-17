@@ -95,10 +95,10 @@ const GAMES = [
   { id: 'yil', ad: 'Hangi yıl?', a: 'Olayın yılını zaman çizelgesinde tahmin et. Yakınsan puan senin.', c: '#9a7224' },
   { id: 'atasozu', ad: 'Atasözünü tamamla', a: 'Eksik kelimeyi bul, atasözü yerine otursun.', c: '#2f5f98' },
   { id: 'kimbu', ad: 'Kim bu?', a: 'İpuçları birer birer açılır. Erken bilen çok kazanır.', c: '#5b4a8b' },
-  { id: 'hizli', ad: 'Hızlı tur', a: '60 saniyede olabildiğince çok doğru mu, yanlış mı?', c: '#4d6b3c' }
+  { id: 'hizli', ad: 'Hızlı tur', a: '30 saniyede olabildiğince çok doğru mu, yanlış mı?', c: '#4d6b3c' }
 ];
 const DAILY = { id: 'gunluk', ad: 'Günün kültür turu', c: '#a04d2a' };
-const MAX = { yarisma: 200, eslestir: 100, yil: 600, atasozu: 80, kimbu: 200, hizli: 300, gunluk: 50 };
+const MAX = { yarisma: 200, eslestir: 100, yil: 600, atasozu: 80, kimbu: 200, hizli: 150, gunluk: 50 };
 const starsFor = (sc, mx) => !sc ? 0 : sc / mx >= .8 ? 3 : sc / mx >= .45 ? 2 : 1;
 
 /* ---------- yönlendirme ---------- */
@@ -451,11 +451,11 @@ function whoQ() {
 
 /* ---------- 6) hızlı tur ---------- */
 function blitzStart() {
-  G = { list: fresh('dy', D.dy, 25), i: 0, right: 0, wrong: 0, left: 60, on: false };
+  G = { list: fresh('dy', D.dy, 15), i: 0, right: 0, wrong: 0, left: 30, on: false };
   stage(GAMES[5], `
-    ${hud(`<span id="bst">0 doğru · 0 yanlış</span>`, `<span class="clock" id="clk">60</span>`)}
+    ${hud(`<span id="bst">0 doğru · 0 yanlış</span>`, `<span class="clock" id="clk">30</span>`)}
     <div class="qcard">
-      <div class="blitz-intro" id="intro"><div class="rules"><span>60 saniye</span><span>Doğru +10</span><span>Yanlış −5</span></div></div>
+      <div class="blitz-intro" id="intro"><div class="rules"><span>30 saniye</span><span>Doğru +10</span><span>Yanlış −5</span></div></div>
       <p class="big" id="st">İfadeler doğru mu yanlış mı? Ne kadar hızlı karar verirsen o kadar çok puan.</p>
       <div class="tf" id="tf" hidden><button class="n" data-v="0"><svg viewBox="0 0 30 30"><path d="M8 8l14 14M22 8L8 22"/></svg>Yanlış</button><button class="y" data-v="1"><svg viewBox="0 0 30 30"><path d="M6 15l6 6 12-13"/></svg>Doğru</button></div>
       <div class="row" id="go" style="justify-content:center"><button class="btn coral" id="start" style="font-size:20px;padding:14px 40px">Başla</button></div>
@@ -477,12 +477,12 @@ function blitzStart() {
     g.on = true; $('go').hidden = true; $('intro').hidden = true; $('tf').hidden = false; show(); sfx('tap');
     const t0 = Date.now();
     tick = setInterval(() => {
-      const l = 60 - Math.floor((Date.now() - t0) / 1000);
+      const l = 30 - Math.floor((Date.now() - t0) / 1000);
       if (l !== g.left) { g.left = l; const c = $('clk'); if (c) c.textContent = Math.max(0, l); if (l <= 5 && l > 0) sfx('tick'); }
       if (l <= 0) {
         g.on = false;
-        if (g.right >= 15) award('hizli');
-        finish('hizli', Math.max(0, g.right * 10 - g.wrong * 5), 300, `60 saniyede ${g.right} doğru, ${g.wrong} yanlış.`, blitzStart);
+        if (g.right >= 10) award('hizli');
+        finish('hizli', Math.max(0, g.right * 10 - g.wrong * 5), 150, `30 saniyede ${g.right} doğru, ${g.wrong} yanlış.`, blitzStart);
       }
     }, 200);
   };
