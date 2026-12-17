@@ -114,7 +114,7 @@ function nav() {
     : '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 8a5 5 0 0 1 0 8M19.5 5.5a9 9 0 0 1 0 13"/></svg><span class="sr">Ses açık</span>';
 }
 function route() {
-  stop(); G = null;
+  stop(); G = null; app.className = '';
   (VIEWS[location.hash.slice(1)] || home)();
   nav(); window.scrollTo(0, 0);
 }
@@ -124,9 +124,12 @@ $('mute').onclick = () => { S.mute = !S.mute; save(); nav(); if (!S.mute) sfx('t
 document.querySelector('.logo').insertAdjacentHTML('afterbegin', A.logo);
 
 function stage(g, inner) {
-  app.innerHTML = `<section class="band ghead" style="--g:${g.c}"><div class="wrap">
+  const n = GAMES.indexOf(g);
+  app.className = 'inplay';
+  app.style.setProperty('--g', g.c);
+  app.innerHTML = `<section class="band ghead"><div class="wrap">
       <span class="gi">${oi(g.id in OI ? g.id : 'gunluk')}</span>
-      <div><button class="back" data-go="">← Tüm oyunlar</button><h1>${esc(g.ad)}</h1></div>
+      <div><button class="back" data-go="">← Tüm oyunlar</button><span class="gno">${n >= 0 ? 'Oyun · ' + ['I', 'II', 'III', 'IV', 'V', 'VI'][n] : 'Her gün yeni'}</span><h1>${esc(g.ad)}</h1></div>
     </div></section>
     <div class="stage">${inner}</div>`;
 }
@@ -452,13 +455,14 @@ function blitzStart() {
   stage(GAMES[5], `
     ${hud(`<span id="bst">0 doğru · 0 yanlış</span>`, `<span class="clock" id="clk">60</span>`)}
     <div class="qcard">
-      <p class="big" id="st">60 saniyen var. İfadeler doğru mu yanlış mı, hemen karar ver!</p>
+      <div class="blitz-intro" id="intro"><div class="rules"><span>60 saniye</span><span>Doğru +10</span><span>Yanlış −5</span></div></div>
+      <p class="big" id="st">İfadeler doğru mu yanlış mı? Ne kadar hızlı karar verirsen o kadar çok puan.</p>
       <div class="tf" id="tf" hidden><button class="n" data-v="0"><svg viewBox="0 0 30 30"><path d="M8 8l14 14M22 8L8 22"/></svg>Yanlış</button><button class="y" data-v="1"><svg viewBox="0 0 30 30"><path d="M6 15l6 6 12-13"/></svg>Doğru</button></div>
       <div class="row" id="go" style="justify-content:center"><button class="btn coral" id="start" style="font-size:20px;padding:14px 40px">Başla</button></div>
-      <p style="color:var(--soft);font-size:14px;text-align:center;margin-bottom:0">Klavyede sağ ok ya da D: doğru · sol ok ya da Y: yanlış</p>
+      <p class="keys">Klavyede <kbd>→</kbd> ya da <kbd>D</kbd> doğru · <kbd>←</kbd> ya da <kbd>Y</kbd> yanlış</p>
     </div>`);
   const g = G, st = $('st');
-  const show = () => { st.textContent = g.list[g.i % g.list.length].s; };
+  const show = () => { st.textContent = g.list[g.i % g.list.length].s; st.classList.remove('pulse'); void st.offsetWidth; st.classList.add('pulse'); };
   const ans = v => {
     if (!g.on) return;
     const ok = g.list[g.i % g.list.length].d === v;
@@ -470,7 +474,7 @@ function blitzStart() {
   app.querySelectorAll('#tf button').forEach(b => b.onclick = () => ans(b.dataset.v === '1'));
   g.key = e => { if (!g.on) return; const k = e.key.toLowerCase(); if (k === 'd' || k === 'arrowright') ans(true); if (k === 'y' || k === 'arrowleft') ans(false); };
   $('start').onclick = () => {
-    g.on = true; $('go').hidden = true; $('tf').hidden = false; show(); sfx('tap');
+    g.on = true; $('go').hidden = true; $('intro').hidden = true; $('tf').hidden = false; show(); sfx('tap');
     const t0 = Date.now();
     tick = setInterval(() => {
       const l = 60 - Math.floor((Date.now() - t0) / 1000);
