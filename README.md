@@ -40,4 +40,5 @@ GitHub Pages ile: depo ayarlarında **Pages → Branch: main / root** seç. (Öz
 - `index.html` – sayfa iskeleti
 - `css/style.css` – İznik çinisi renklerinden esinlenen tasarım, açık ve koyu tema
 - `js/data.js` – sorular, setler, seviyeler, rozetler
-- `js/app.js` – oyunlar ve yönlendirme (`#yarisma`, `#eslestir`, `#yil`, `#atasozu`, `#kimbu`, `#hizli`, `#gunluk`, `#profil`)
+- `js/art.js` – tüm SVG çizimler (İstanbul silüeti, çini, oyun illüstrasyonları, kupa, rozetler)
+- `js/app.js` – oyunlar, ses efektleri, konfeti ve yönlendirme (`#yarisma`, `#eslestir`, `#yil`, `#atasozu`, `#kimbu`, `#hizli`, `#gunluk`, `#profil`)

@@ -1,7 +1,8 @@
 {
-const D = window.KD;
+const D = window.KD, A = window.KA;
 const app = document.getElementById('app');
 const KEY = 'kulturlen.v1';
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- yardımcılar ---------- */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -10,113 +11,150 @@ const pick = (a, n, r) => shuffle(a, r).slice(0, n);
 const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const seeded = str => { let h = 1779033703; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 3432918353); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; };
 const cat = id => D.kategoriler.find(c => c.id === id);
+const $ = id => document.getElementById(id);
+const LET = 'ABCD';
 
 let toastT;
-const toast = msg => { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); };
+const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800); };
 
 /* ---------- kayıt ---------- */
-const blank = () => ({ xp: 0, best: {}, badges: [], played: {}, daily: { last: '', streak: 0 } });
+const blank = () => ({ xp: 0, best: {}, badges: [], played: {}, daily: { last: '', streak: 0 }, mute: false });
 let S;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { S = blank(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const level = () => { let i = 0; D.seviyeler.forEach((l, k) => { if (S.xp >= l.xp) i = k; }); return i; };
-const award = id => { if (!S.badges.includes(id)) { S.badges.push(id); const b = D.rozetler.find(x => x.id === id); setTimeout(() => toast('Yeni rozet: ' + b.ad), 600); } };
+const award = id => { if (!S.badges.includes(id)) { S.badges.push(id); const b = D.rozetler.find(x => x.id === id); setTimeout(() => { toast('Yeni rozet: ' + b.ad); sfx('badge'); }, 700); } };
+
+/* ---------- ses ---------- */
+let AC;
+function sfx(kind) {
+  if (S.mute) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = { ok: [660, 880], bad: [220, 160], tap: [520], win: [523, 659, 784, 1047], badge: [784, 988, 1319], tick: [900] }[kind] || [440];
+    notes.forEach((f, i) => {
+      const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * .09;
+      o.type = kind === 'bad' ? 'sawtooth' : 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(kind === 'tick' ? .04 : .12, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + (kind === 'tick' ? .06 : .22));
+      o.connect(g).connect(AC.destination); o.start(t); o.stop(t + .25);
+    });
+  } catch {}
+}
+
+/* ---------- konfeti ---------- */
+const fx = $('fx'), cx = fx.getContext('2d');
+let parts = [], raf = 0;
+function confetti(n = 120, x = .5, y = .35) {
+  if (RM) return;
+  const W = fx.width = innerWidth * devicePixelRatio, H = fx.height = innerHeight * devicePixelRatio;
+  const cols = ['#ff5a3c', '#ffb347', '#14b0a4', '#2342b8', '#7a5bd6', '#ffffff'];
+  for (let i = 0; i < n; i++) parts.push({ x: W * x, y: H * y, vx: (Math.random() - .5) * 26 * devicePixelRatio, vy: (-Math.random() * 22 - 6) * devicePixelRatio, s: (6 + Math.random() * 8) * devicePixelRatio, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[i % cols.length], life: 120 + Math.random() * 60 });
+  if (!raf) raf = requestAnimationFrame(step);
+}
+function step() {
+  cx.clearRect(0, 0, fx.width, fx.height);
+  parts = parts.filter(p => p.life-- > 0 && p.y < fx.height + 40);
+  for (const p of parts) {
+    p.vy += .55 * devicePixelRatio; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore();
+  }
+  raf = parts.length ? requestAnimationFrame(step) : 0;
+  if (!raf) cx.clearRect(0, 0, fx.width, fx.height);
+}
 
 /* ---------- oyun listesi ---------- */
-const ICON = {
-  yarisma: '<circle cx="16" cy="16" r="12"/><path d="M12.5 12.5a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M16 22.5v.5"/>',
-  eslestir: '<rect x="4" y="5" width="9" height="9" rx="2"/><rect x="19" y="18" width="9" height="9" rx="2"/><path d="M13 9.5h4a3 3 0 0 1 3 3V18"/>',
-  yil: '<rect x="4" y="7" width="24" height="21" rx="3"/><path d="M4 13h24M10 4v6M22 4v6M11 19h4v5"/>',
-  atasozu: '<path d="M5 7h22v14H13l-6 5v-5H5z"/><path d="M10 13h12M10 17h7"/>',
-  kimbu: '<circle cx="14" cy="14" r="8"/><path d="M20 20l7 7M11 12a3 3 0 0 1 6 0c0 2-3 2-3 4"/>',
-  hizli: '<path d="M18 3L6 18h9l-2 11 12-15h-9z"/>'
-};
 const GAMES = [
-  { id: 'yarisma', ad: 'Bilgi yarışması', a: 'Kategori seç, 10 soruda süreyle yarış. Yarı yarıya ve pas jokerlerin var.', c: '#e0452e' },
-  { id: 'eslestir', ad: 'Eşleştir', a: 'Eserleri yazarlarıyla, ülkeleri başkentleriyle, şehirleri lezzetleriyle buluştur.', c: '#1fa39a' },
-  { id: 'yil', ad: 'Hangi yıl?', a: 'Olayın yılını zaman çizelgesinde tahmin et. Ne kadar yakınsan o kadar puan.', c: '#2b7bd8' },
-  { id: 'atasozu', ad: 'Atasözünü tamamla', a: 'Eksik kelimeyi bul, atasözü yerine otursun.', c: '#e39a1c' },
-  { id: 'kimbu', ad: 'Kim bu?', a: 'İpuçları birer birer açılır. Ne kadar erken bilirsen o kadar çok puan.', c: '#7a4fc4' },
-  { id: 'hizli', ad: 'Hızlı tur', a: '60 saniyede olabildiğince çok "doğru mu, yanlış mı?" cevapla.', c: '#c2336b' }
+  { id: 'yarisma', ad: 'Bilgi yarışması', a: 'Kategori seç, 10 soruda süreyle yarış. Yarı yarıya ve pas jokerlerin var.', c: 'linear-gradient(135deg,#ff5a3c,#ff9a3c)', s: '#ff5a3c' },
+  { id: 'eslestir', ad: 'Eşleştir', a: 'Eserleri yazarlarıyla, ülkeleri başkentleriyle, şehirleri lezzetleriyle buluştur.', c: 'linear-gradient(135deg,#0f8f86,#3fd0c2)', s: '#14b0a4' },
+  { id: 'yil', ad: 'Hangi yıl?', a: 'Olayın yılını zaman çizelgesinde tahmin et. Ne kadar yakınsan o kadar puan.', c: 'linear-gradient(135deg,#2342b8,#4f8ef0)', s: '#2342b8' },
+  { id: 'atasozu', ad: 'Atasözünü tamamla', a: 'Eksik kelimeyi bul, atasözü yerine otursun.', c: 'linear-gradient(135deg,#e08a10,#ffc65c)', s: '#e39a1c' },
+  { id: 'kimbu', ad: 'Kim bu?', a: 'İpuçları birer birer açılır. Ne kadar erken bilirsen o kadar çok puan.', c: 'linear-gradient(135deg,#5a37b8,#9b7cf0)', s: '#7a5bd6' },
+  { id: 'hizli', ad: 'Hızlı tur', a: '60 saniyede olabildiğince çok "doğru mu, yanlış mı?" cevapla.', c: 'linear-gradient(135deg,#c2336b,#ff6f91)', s: '#c2336b' }
 ];
-const ic = g => `<span class="ic" style="background:${g.c}"><svg viewBox="0 0 32 32">${ICON[g.id]}</svg></span>`;
+const DAILY = { id: 'gunluk', ad: 'Günün kültür turu', c: 'linear-gradient(135deg,#0f8f86,#3fd0c2)', s: '#14b0a4' };
+const MAX = { yarisma: 200, eslestir: 100, yil: 600, atasozu: 80, kimbu: 200, hizli: 300, gunluk: 50 };
+const starsFor = (sc, mx) => !sc ? 0 : sc / mx >= .8 ? 3 : sc / mx >= .45 ? 2 : 1;
 
 /* ---------- yönlendirme ---------- */
-let G = null; // aktif oyunun durumu
-let tick = null;
+let G = null, tick = null;
 const stop = () => { clearInterval(tick); tick = null; };
 const VIEWS = { '': home, yarisma: quizMenu, eslestir: matchStart, yil: yearStart, atasozu: provStart, kimbu: whoStart, hizli: blitzStart, gunluk: dailyStart, profil: profile };
+function nav() {
+  const v = location.hash.slice(1);
+  document.querySelectorAll('.top nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v));
+  $('navxp').innerHTML = `<span class="lbl">Profil</span> <span class="xpchip">${S.xp} XP</span>`;
+  $('mute').innerHTML = S.mute
+    ? '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></svg><span class="sr">Ses kapalı</span>'
+    : '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 8a5 5 0 0 1 0 8M19.5 5.5a9 9 0 0 1 0 13"/></svg><span class="sr">Ses açık</span>';
+}
 function route() {
   stop(); G = null;
-  const v = location.hash.slice(1);
-  (VIEWS[v] || home)();
-  document.querySelectorAll('.top nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v || (v === '' && a.getAttribute('href') === '#')));
-  document.getElementById('navxp').textContent = `Profil · ${S.xp} XP`;
-  window.scrollTo(0, 0);
+  (VIEWS[location.hash.slice(1)] || home)();
+  nav(); window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
 const go = h => { if (location.hash === '#' + h || (h === '' && !location.hash)) route(); else location.hash = h; };
+$('mute').onclick = () => { S.mute = !S.mute; save(); nav(); if (!S.mute) sfx('tap'); };
+document.querySelector('.logo').insertAdjacentHTML('afterbegin', A.logo);
 
-const stage = (title, inner) => {
-  app.innerHTML = `<section class="band"><div class="stage">
-    <div class="bar"><button class="back" data-go="">← Oyunlar</button><span>${esc(title)}</span></div>${inner}</div></section>`;
-};
+function stage(g, inner) {
+  app.innerHTML = `<section class="band ghead" style="background:${g.c}"><div class="wrap">
+      ${A.G[g.id] ? A.G[g.id].replace('<svg', '<svg class="gi"') : A.cal(new Date().getDate())}
+      <div><button class="back" data-go="">← Tüm oyunlar</button><h1>${esc(g.ad)}</h1></div>
+    </div></section>
+    <div class="stage">${inner}</div>`;
+}
 app.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+const hud = (left, right) => `<div class="hud"><span class="pill">${left}</span>${right}</div>`;
+const prog = (i, n) => `<div class="prog"><i style="width:${i / n * 100}%"></i></div>`;
+const floatPts = (pts) => { const q = app.querySelector('.qcard'); if (!q || !pts) return; q.insertAdjacentHTML('beforeend', `<span class="float">+${pts}</span>`); };
+const ICON_OK = '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="13" fill="#19a15f"/><path d="M8 14l4 4 8-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_NO = '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="13" fill="#e23b2c"/><path d="M9 9l10 10M19 9L9 19" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>';
+const FIRE = '<svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#ff5a3c"/><path d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-1 1-2 1-2 0 1 1 1 1 1 0-2 0-3 1-4z" fill="#ffd166"/></svg>';
 
 /* ---------- ana sayfa ---------- */
-function heroArt() {
-  return `<svg class="art" viewBox="0 0 400 400" role="img" aria-label="İznik çinisi deseninde lale">
-  <defs><linearGradient id="tl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a4d"/><stop offset="1" stop-color="#c8321d"/></linearGradient>
-  <linearGradient id="lf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36c4b8"/><stop offset="1" stop-color="#137a73"/></linearGradient></defs>
-  <rect x="18" y="26" width="364" height="364" rx="26" fill="#0d2263" opacity=".55"/>
-  <rect x="10" y="10" width="364" height="364" rx="26" fill="#f6f8ff"/>
-  <rect x="26" y="26" width="332" height="332" rx="16" fill="none" stroke="#1d3fa0" stroke-width="6"/>
-  <rect x="38" y="38" width="308" height="308" rx="10" fill="none" stroke="#1fa39a" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/>
-  ${[[26,26,0],[358,26,90],[358,358,180],[26,358,270]].map(([x,y,r])=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0h54a54 54 0 0 1-54 54z" fill="#1d3fa0"/><path d="M0 0h34a34 34 0 0 1-34 34z" fill="#1fa39a"/><circle cx="12" cy="12" r="6" fill="#e0452e"/></g>`).join('')}
-  <path d="M192 330C190 270 196 220 192 160" stroke="#137a73" stroke-width="7" fill="none" stroke-linecap="round"/>
-  <path d="M192 285C150 270 120 230 112 190c40 10 70 40 80 95z" fill="url(#lf)"/>
-  <path d="M192 260c40-10 72-46 84-92-44 12-74 46-84 92z" fill="url(#lf)"/>
-  <path d="M120 194c26 14 50 40 66 80" stroke="#0e5f59" stroke-width="2" fill="none"/>
-  <path d="M268 172c-24 16-46 42-70 82" stroke="#0e5f59" stroke-width="2" fill="none"/>
-  <path d="M192 168c-40 0-58-36-52-84 14 18 30 26 40 26-4-24 2-46 12-62 10 16 16 38 12 62 10 0 26-8 40-26 6 48-12 84-52 84z" fill="url(#tl)"/>
-  <path d="M192 166c-10-20-12-42-8-62M192 166c10-20 12-42 8-62" stroke="#f6f8ff" stroke-width="2.5" fill="none" opacity=".7"/>
-  <circle cx="98" cy="110" r="16" fill="#1d3fa0"/><circle cx="98" cy="110" r="6" fill="#f6f8ff"/>
-  <circle cx="288" cy="110" r="16" fill="#1d3fa0"/><circle cx="288" cy="110" r="6" fill="#f6f8ff"/>
-  ${[0,1,2,3,4,5,6,7].map(i=>`<ellipse cx="98" cy="88" rx="5" ry="9" fill="#1fa39a" transform="rotate(${i*45} 98 110)"/><ellipse cx="288" cy="88" rx="5" ry="9" fill="#1fa39a" transform="rotate(${i*45} 288 110)"/>`).join('')}
-  <path d="M60 340c30-34 70-34 100 0M226 340c30-34 70-34 100 0" stroke="#1d3fa0" stroke-width="5" fill="none" stroke-linecap="round"/>
-  </svg>`;
-}
 function home() {
   const lv = D.seviyeler[level()];
   const doneToday = S.daily.last === today();
   app.innerHTML = `
-  <section class="band hero"><div class="wrap">
-    <div>
-      <h1>Kültürünü oyunla tazele</h1>
-      <p>Tarihten edebiyata, Anadolu mutfağından dünya sanatına; altı farklı oyunla bilgini sına, XP topla, rozetleri aç.</p>
-      <div class="stats">
-        <div class="stat"><b>${S.xp}</b><span>XP · ${esc(lv.ad)}</span></div>
-        <div class="stat"><b>${S.badges.length}/${D.rozetler.length}</b><span>rozet</span></div>
-        <div class="stat"><b>${S.daily.streak}</b><span>günlük seri</span></div>
+  <section class="band hero">
+    ${A.sky()}
+    <div class="wrap">
+      <div>
+        <h1>Kültürünü oyunla tazele</h1>
+        <p>Tarihten edebiyata, Anadolu mutfağından dünya sanatına; altı farklı oyunla bilgini sına, XP topla, rozetleri aç.</p>
+        <div class="stats">
+          <div class="stat"><b>${S.xp}</b><span>XP · ${esc(lv.ad)}</span></div>
+          <div class="stat"><b>${S.badges.length}/${D.rozetler.length}</b><span>rozet</span></div>
+          <div class="stat"><b>${S.daily.streak}</b><span>günlük seri</span></div>
+        </div>
+        <a class="cta" href="#yarisma"><svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg>Hemen oyna</a>
       </div>
-      <a class="cta" href="#yarisma">Hemen oyna</a>
+      <div class="tilecard"><div class="floaty">${A.tile()}</div></div>
     </div>
-    ${heroArt()}
-  </div></section>
+    ${A.city()}
+  </section>
   <section class="band daily"><div class="wrap">
-    <div><h2>Günün kültür turu</h2><p>${doneToday ? 'Bugünün turunu bitirdin. Yarın yeni sorular seni bekliyor.' : 'Herkese aynı 5 soru, günde bir kez. Seriyi bozma.'}</p></div>
-    <a class="cta" href="#gunluk">${doneToday ? 'Tekrar bak' : 'Turu başlat'}</a>
+    <div class="txt">${A.cal(new Date().getDate())}<div><h2 style="margin:0 0 6px">Günün kültür turu</h2><p>${doneToday ? 'Bugünün turunu bitirdin. Yarın yeni sorular seni bekliyor.' : 'Herkese aynı 5 soru, günde bir kez. Seriyi bozma.'}</p></div></div>
+    <a class="cta" href="#gunluk">${doneToday ? 'Sonucuma bak' : 'Turu başlat'}</a>
   </div></section>
   <section class="band"><div class="wrap">
     <h2>Oyunlar</h2>
-    <div class="games">${GAMES.map(g => `<a class="game" href="#${g.id}">${ic(g)}<h3>${g.ad}</h3><p>${g.a}</p><small>${S.best[g.id] != null ? 'En iyi skorun: ' + S.best[g.id] : 'Henüz oynamadın'}</small></a>`).join('')}</div>
+    <div class="games">${GAMES.map(g => {
+      const b = S.best[g.id], st = starsFor(b, MAX[g.id]);
+      return `<a class="game" href="#${g.id}">
+        <div class="gart" style="background:${g.c}">${A.G[g.id]}</div>
+        <div class="gbody"><h3>${g.ad}</h3><p>${g.a}</p>
+          <div class="gfoot"><span>${b != null ? `<span class="stars">${[1, 2, 3].map(k => A.star(k <= st)).join('')}</span> Rekor ${b}` : 'Yeni'}</span><span class="play" style="background:${g.s}">Oyna</span></div>
+        </div></a>`;
+    }).join('')}</div>
   </div></section>`;
 }
 
 /* ---------- ortak bitiş ---------- */
 function finish(id, score, max, line, again) {
   stop();
-  const g = GAMES.find(x => x.id === id) || { ad: 'Günün kültür turu' };
+  const g = GAMES.find(x => x.id === id) || DAILY;
   const prevLv = level();
   const isBest = S.best[id] == null || score > S.best[id];
   if (isBest) S.best[id] = score;
@@ -124,75 +162,89 @@ function finish(id, score, max, line, again) {
   S.played[id] = (S.played[id] || 0) + 1;
   award('ilk');
   if (GAMES.every(x => S.played[x.id])) award('kasif');
-  save();
-  const up = level() > prevLv;
-  stage(g.ad, `<div class="qcard result">
+  save(); nav();
+  const up = level() > prevLv, st = starsFor(score, max);
+  stage(g, `<div class="qcard result">
+    ${A.trophy()}
+    <div class="bigstars">${[1, 2, 3].map(k => A.star(k <= st)).join('')}</div>
+    <div class="score" id="sc">0</div>
+    <p style="margin:4px 0 0">/ ${max} puan${isBest && score ? ' · <b>yeni rekor!</b>' : ''}</p>
     <p>${esc(line)}</p>
-    <div class="score">${score}</div>
-    <p>/ ${max} puan ${isBest ? '· yeni rekor' : ''}</p>
-    <p><b>+${score} XP</b>${up ? ` · Seviye atladın: <b>${esc(D.seviyeler[level()].ad)}</b>` : ''}</p>
+    <p><span class="pill fire">+${score} XP</span></p>
+    ${up ? `<p><span class="lvlup">Seviye atladın: ${esc(D.seviyeler[level()].ad)}</span></p>` : ''}
     <div class="row">
       <button class="btn coral" id="again">Tekrar oyna</button>
       <button class="btn alt" id="share">Skoru kopyala</button>
       <button class="btn alt" data-go="">Diğer oyunlar</button>
     </div></div>`);
-  document.getElementById('again').onclick = again;
-  document.getElementById('share').onclick = () => {
-    const txt = `Kültürlen · ${g.ad}: ${score}/${max} puan! Sen kaç yaparsın?`;
-    navigator.clipboard?.writeText(txt).then(() => toast('Skor panoya kopyalandı'), () => toast(txt));
-    if (!navigator.clipboard) toast(txt);
+  const el = $('sc'), t0 = performance.now();
+  const count = t => { const k = Math.min(1, (t - t0) / 900); el.textContent = Math.round(score * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(count); };
+  RM ? el.textContent = score : requestAnimationFrame(count);
+  if (st >= 2) { confetti(st === 3 ? 180 : 90); sfx('win'); } else sfx('tap');
+  $('again').onclick = again;
+  $('share').onclick = () => {
+    const txt = `Kültürlen · ${g.ad}: ${score}/${max} puan ${'★'.repeat(st)}${'☆'.repeat(3 - st)} Sen kaç yaparsın?`;
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast('Skor panoya kopyalandı'), () => toast(txt)); else toast(txt);
   };
 }
 
 /* ---------- 1) bilgi yarışması ---------- */
+const CAT_ICON = {
+  tarih: '<path d="M20 80h56M26 80V44M40 80V44M56 80V44M70 80V44M18 44h60L48 22z"/>',
+  cografya: '<circle cx="48" cy="48" r="30"/><path d="M18 48h60M48 18c-14 16-14 44 0 60M48 18c14 16 14 44 0 60"/>',
+  edebiyat: '<path d="M48 30c-10-6-22-6-30-2v48c8-4 20-4 30 2 10-6 22-6 30-2V28c-8-4-20-4-30 2zM48 30v48"/>',
+  sanat: '<path d="M48 18c-18 0-30 14-30 30 0 14 10 28 26 28 6 0 6-6 4-10-2-6 2-10 8-10h8c8 0 14-6 14-14 0-14-14-24-30-24z"/><circle cx="34" cy="44" r="4"/><circle cx="46" cy="32" r="4"/><circle cx="62" cy="36" r="4"/>',
+  bilim: '<path d="M40 18v24L22 74c-2 4 0 6 4 6h44c4 0 6-2 4-6L56 42V18M36 18h24M30 62h36"/>',
+  gelenek: '<path d="M26 44h44v8c0 14-10 24-22 24S26 66 26 52zM70 48h6a6 6 0 0 1 0 12h-8M36 34c0-6 4-6 4-12M48 34c0-6 4-6 4-12"/>',
+  '': '<path d="M48 18l8 20 20 2-15 14 5 20-18-11-18 11 5-20-15-14 20-2z"/>'
+};
 function quizMenu() {
+  const g = GAMES[0];
   const count = k => D.sorular.filter(q => !k || q.k === k).length;
-  stage('Bilgi yarışması', `<h1>Kategori seç</h1><p>Her soru için 20 saniyen var. Hızlı cevap bonus puan getirir.</p>
+  const grad = c => `linear-gradient(135deg,${c},color-mix(in srgb,${c} 60%,#fff))`;
+  stage(g, `<div class="qcard"><h2>Bir kategori seç</h2><p style="color:var(--soft);margin-top:-4px">Her soru için 20 saniyen var. Hızlı cevap bonus getirir, üst üste doğrular seri yapar.</p>
     <div class="cats">
-      <button class="cat" style="background:var(--cobalt)" data-k="">Karışık<small>${count()} soru</small></button>
-      ${D.kategoriler.map(c => `<button class="cat" style="background:${c.renk}" data-k="${c.id}">${esc(c.ad)}<small>${count(c.id)} soru</small></button>`).join('')}
-    </div>`);
+      <button class="cat" style="background:${grad('#2342b8')}" data-k=""><svg viewBox="0 0 96 96">${CAT_ICON['']}</svg>Karışık<small>${count()} soru</small></button>
+      ${D.kategoriler.map(c => `<button class="cat" style="background:${grad(c.renk)}" data-k="${c.id}"><svg viewBox="0 0 96 96">${CAT_ICON[c.id] || ''}</svg>${esc(c.ad)}<small>${count(c.id)} soru</small></button>`).join('')}
+    </div></div>`);
   app.querySelectorAll('.cat').forEach(b => b.onclick = () => {
-    const pool = D.sorular.filter(q => !b.dataset.k || q.k === b.dataset.k);
-    const list = shuffle(pool);
-    quizPlay({ id: 'yarisma', title: 'Bilgi yarışması', list: list.slice(0, 10), spare: list.slice(10), timed: true, jokers: true, again: () => b.click() });
+    sfx('tap');
+    const list = shuffle(D.sorular.filter(q => !b.dataset.k || q.k === b.dataset.k));
+    quizPlay({ g, id: 'yarisma', list: list.slice(0, 10), spare: list.slice(10), timed: true, jokers: true, again: () => { route(); setTimeout(() => app.querySelector(`.cat[data-k="${b.dataset.k}"]`)?.click()); } });
   });
 }
-function quizPlay(cfg) {
-  G = { ...cfg, i: 0, score: 0, right: 0, half: cfg.jokers, pass: cfg.jokers };
-  quizQ();
-}
+function quizPlay(cfg) { G = { ...cfg, i: 0, score: 0, right: 0, streak: 0, half: cfg.jokers, pass: cfg.jokers }; quizQ(); }
+const RING = 2 * Math.PI * 24;
 function quizQ() {
   stop();
   const g = G, q = g.list[g.i], c = cat(q.k);
   g.opts = shuffle(q.o.map((t, k) => ({ t, ok: k === 0 })));
   g.left = 20; g.locked = false;
-  stage(g.title, `
-    <div class="prog"><i style="width:${g.i / g.list.length * 100}%"></i></div>
-    ${g.timed ? '<div class="timer"><i id="tm" style="width:100%"></i></div>' : ''}
+  stage(g.g, `
+    ${hud(`Soru ${g.i + 1}/${g.list.length}`, `<span style="display:flex;gap:8px">${g.streak >= 2 ? `<span class="pill fire">${FIRE} ${g.streak} seri</span>` : ''}<span class="pill">${g.score} puan</span></span>`)}
+    ${prog(g.i, g.list.length)}
     <div class="qcard">
-      <div class="bar" style="margin:0"><span class="tag" style="background:${c.renk}">${esc(c.ad)}</span><span>Soru ${g.i + 1}/${g.list.length} · ${g.score} puan</span></div>
+      <div class="qtop"><span class="tag" style="background:${c.renk}">${esc(c.ad)}</span>
+        ${g.timed ? `<div class="ring" id="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="24" fill="none" stroke="var(--line)" stroke-width="6"/><circle id="rc" cx="29" cy="29" r="24" fill="none" stroke="#14b0a4" stroke-width="6" stroke-linecap="round" stroke-dasharray="${RING}" stroke-dashoffset="0"/></svg><b id="rt">20</b></div>` : ''}</div>
       <p class="q">${esc(q.q)}</p>
-      <div class="opts">${g.opts.map((o, k) => `<button class="opt" data-i="${k}">${esc(o.t)}</button>`).join('')}</div>
+      <div class="opts">${g.opts.map((o, k) => `<button class="opt" data-i="${k}"><i>${LET[k]}</i>${esc(o.t)}</button>`).join('')}</div>
       <div id="after"></div>
-      ${g.jokers ? `<div class="row"><button class="joker" id="j50" ${g.half ? '' : 'disabled'}>Yarı yarıya</button><button class="joker" id="jpas" ${g.pass && g.spare.length ? '' : 'disabled'}>Pas geç</button></div>` : ''}
+      ${g.jokers ? `<div class="row"><button class="joker" id="j50" ${g.half ? '' : 'disabled'}><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M10 2v16"/></svg>Yarı yarıya</button><button class="joker" id="jpas" ${g.pass && g.spare.length ? '' : 'disabled'}><svg viewBox="0 0 20 20"><path d="M3 10h12M11 5l5 5-5 5"/></svg>Pas geç</button></div>` : ''}
     </div>`);
   app.querySelectorAll('.opt').forEach(b => b.onclick = () => quizAnswer(+b.dataset.i));
   if (g.jokers) {
-    document.getElementById('j50').onclick = () => {
-      if (!g.half || g.locked) return; g.half = false;
-      const wrong = shuffle(g.opts.map((o, k) => o.ok ? -1 : k).filter(k => k >= 0)).slice(0, 2);
-      wrong.forEach(k => app.querySelector(`.opt[data-i="${k}"]`).classList.add('gone'));
-      document.getElementById('j50').disabled = true;
+    $('j50').onclick = () => {
+      if (!g.half || g.locked) return; g.half = false; sfx('tap');
+      shuffle(g.opts.map((o, k) => o.ok ? -1 : k).filter(k => k >= 0)).slice(0, 2).forEach(k => app.querySelector(`.opt[data-i="${k}"]`).classList.add('gone'));
+      $('j50').disabled = true;
     };
-    document.getElementById('jpas').onclick = () => {
-      if (!g.pass || g.locked || !g.spare.length) return; g.pass = false;
-      g.list[g.i] = g.spare.shift(); quizQ();
-    };
+    $('jpas').onclick = () => { if (!g.pass || g.locked || !g.spare.length) return; g.pass = false; sfx('tap'); g.list[g.i] = g.spare.shift(); quizQ(); };
   }
   if (g.timed) tick = setInterval(() => {
-    g.left -= 0.1;
-    const tm = document.getElementById('tm'); if (tm) tm.style.width = Math.max(0, g.left / 20 * 100) + '%';
+    g.left -= .1;
+    const rc = $('rc'), rt = $('rt');
+    if (rc) { rc.setAttribute('stroke-dashoffset', RING * (1 - Math.max(0, g.left) / 20)); rc.setAttribute('stroke', g.left < 6 ? '#e23b2c' : g.left < 11 ? '#ffb347' : '#14b0a4'); }
+    if (rt) { const n = Math.ceil(Math.max(0, g.left)); if (rt.textContent != n) { rt.textContent = n; if (n <= 5 && n > 0) sfx('tick'); } $('ring').classList.toggle('low', g.left < 6); }
     if (g.left <= 0) quizAnswer(-1);
   }, 100);
 }
@@ -200,13 +252,16 @@ function quizAnswer(k) {
   const g = G; if (!g || g.locked) return;
   g.locked = true; stop();
   const q = g.list[g.i], ok = k >= 0 && g.opts[k].ok;
+  g.streak = ok ? g.streak + 1 : 0;
   const pts = ok ? 10 + (g.timed ? Math.round(Math.max(0, g.left) / 2) : 0) : 0;
   g.score += pts; if (ok) g.right++;
   app.querySelectorAll('.opt').forEach((b, j) => { b.disabled = true; if (g.opts[j].ok) b.classList.add('ok'); else if (j === k) b.classList.add('bad'); });
+  sfx(ok ? 'ok' : 'bad'); floatPts(pts);
+  if (ok && g.streak >= 3) confetti(40, .5, .45);
   const last = g.i === g.list.length - 1;
-  document.getElementById('after').innerHTML = `<div class="note"><b>${ok ? `Doğru! +${pts}` : k < 0 ? 'Süre doldu.' : 'Yanlış.'}</b> ${esc(q.n || '')}</div>
-    <div class="row"><button class="btn" id="next">${last ? 'Sonucu gör' : 'Sonraki soru'}</button></div>`;
-  const nx = document.getElementById('next'); nx.focus();
+  $('after').innerHTML = `<div class="note ${ok ? '' : 'no'}">${ok ? ICON_OK : ICON_NO}<div><b>${ok ? (g.streak >= 3 ? `Harika, ${g.streak} seri! +${pts}` : `Doğru! +${pts}`) : k < 0 ? 'Süre doldu.' : 'Olmadı.'}</b> ${esc(q.n || '')}</div></div>
+    <div class="row"><button class="btn" id="next">${last ? 'Sonucu gör' : 'Sonraki soru →'}</button></div>`;
+  const nx = $('next'); nx.focus({ preventScroll: true });
   nx.onclick = () => {
     if (!last) { g.i++; return quizQ(); }
     if (g.id === 'yarisma' && g.right === g.list.length) award('tam');
@@ -218,41 +273,48 @@ function quizAnswer(k) {
 /* ---------- 2) eşleştir ---------- */
 function matchStart(setIdx) {
   const si = typeof setIdx === 'number' ? setIdx : Math.floor(Math.random() * D.eslestir.length);
-  const set = D.eslestir[si];
-  const pairs = pick(set.ciftler, 5);
-  G = { set, si, pairs, left: shuffle(pairs.map((p, i) => i)), right: shuffle(pairs.map((p, i) => i)), done: [], sel: null, miss: 0, t0: Date.now() };
-  stage('Eşleştir', `<h1>${esc(set.ad)}</h1>
-    <div class="bar"><span>Önce soldan, sonra sağdan seç.</span><span id="mstat">0/5 · 0 hata</span></div>
-    <div class="match">
-      <div class="col"><h3>${esc(set.sol)}</h3>${G.left.map(i => `<button class="tile" data-s="L" data-i="${i}">${esc(pairs[i][0])}</button>`).join('')}</div>
-      <div class="col"><h3>${esc(set.sag)}</h3>${G.right.map(i => `<button class="tile" data-s="R" data-i="${i}">${esc(pairs[i][1])}</button>`).join('')}</div>
-    </div>
-    <div class="row"><span>Başka set:</span>${D.eslestir.map((s, k) => `<button class="btn alt" data-set="${k}" ${k === si ? 'disabled' : ''}>${esc(s.ad)}</button>`).join('')}</div>`);
+  const set = D.eslestir[si], pairs = pick(set.ciftler, 5);
+  G = { set, si, pairs, done: [], sel: null, miss: 0, t0: Date.now() };
+  const L = shuffle(pairs.map((p, i) => i)), R = shuffle(pairs.map((p, i) => i));
+  stage(GAMES[1], `
+    ${hud(`<span id="mstat">0/5 eşleşme · 0 hata</span>`, `<span class="pill" id="mtime">0 sn</span>`)}
+    <div class="qcard">
+      <h2 style="margin-bottom:4px">${esc(set.ad)}</h2>
+      <p style="color:var(--soft);margin-top:0">Bir karta dokun, sonra karşı sütundaki eşine dokun.</p>
+      <div class="match">
+        <div class="col"><h3>${esc(set.sol)}</h3>${L.map(i => `<button class="tile" data-s="L" data-i="${i}">${esc(pairs[i][0])}</button>`).join('')}</div>
+        <div class="col"><h3>${esc(set.sag)}</h3>${R.map(i => `<button class="tile" data-s="R" data-i="${i}">${esc(pairs[i][1])}</button>`).join('')}</div>
+      </div>
+      <h3 style="margin-top:26px;font:800 15px Nunito,sans-serif;color:var(--soft)">Başka bir set seç</h3>
+      <div class="chips">${D.eslestir.map((s, k) => `<button data-set="${k}" ${k === si ? 'disabled' : ''}>${esc(s.ad)}</button>`).join('')}</div>
+    </div>`);
   app.querySelectorAll('[data-set]').forEach(b => b.onclick = () => matchStart(+b.dataset.set));
   app.querySelectorAll('.tile').forEach(b => b.onclick = () => matchTap(b));
+  tick = setInterval(() => { const t = $('mtime'); if (t) t.textContent = Math.round((Date.now() - G.t0) / 1000) + ' sn'; }, 500);
 }
 function matchTap(b) {
   const g = G, i = +b.dataset.i, side = b.dataset.s;
-  if (g.done.includes(i) && b.classList.contains('done')) return;
+  if (b.classList.contains('done')) return;
   if (!g.sel || g.sel.side === side) {
     app.querySelectorAll('.tile.sel').forEach(x => x.classList.remove('sel'));
-    g.sel = { side, i, el: b }; b.classList.add('sel'); return;
+    g.sel = { side, i, el: b }; b.classList.add('sel'); sfx('tap'); return;
   }
   const a = g.sel; g.sel = null; a.el.classList.remove('sel');
   if (a.i === i) {
-    g.done.push(i);
+    g.done.push(i); sfx('ok');
     [a.el, b].forEach(x => { x.classList.add('done'); x.disabled = true; });
   } else {
-    g.miss++;
+    g.miss++; sfx('bad');
     [a.el, b].forEach(x => { x.classList.remove('shake'); void x.offsetWidth; x.classList.add('shake'); });
   }
-  document.getElementById('mstat').textContent = `${g.done.length}/5 · ${g.miss} hata`;
+  $('mstat').textContent = `${g.done.length}/5 eşleşme · ${g.miss} hata`;
   if (g.done.length === 5) {
+    stop();
     const sec = Math.round((Date.now() - g.t0) / 1000);
     const score = Math.max(10, 100 - g.miss * 10 - Math.max(0, sec - 20));
     if (!g.miss) award('hatasiz');
     const si = g.si;
-    setTimeout(() => finish('eslestir', score, 100, `${sec} saniyede, ${g.miss} hatayla bitirdin.`, () => matchStart(si)), 500);
+    setTimeout(() => G === g && finish('eslestir', score, 100, `${sec} saniyede, ${g.miss} hatayla bitirdin.`, () => matchStart(si)), 600);
   }
 }
 
@@ -262,64 +324,64 @@ function yearStart() { G = { list: pick(D.yillar, 6), i: 0, score: 0 }; yearQ();
 function yearQ() {
   const g = G, e = g.list[g.i];
   g.guess = 1700;
-  stage('Hangi yıl?', `
-    <div class="prog"><i style="width:${g.i / g.list.length * 100}%"></i></div>
+  stage(GAMES[2], `
+    ${hud(`Olay ${g.i + 1}/${g.list.length}`, `<span class="pill">${g.score} puan</span>`)}
+    ${prog(g.i, g.list.length)}
     <div class="qcard">
-      <div class="bar" style="margin:0"><span>Olay ${g.i + 1}/${g.list.length}</span><span>${g.score} puan</span></div>
-      <p class="q">${esc(e.o)}</p>
+      <p class="q" style="text-align:center">${esc(e.o)}</p>
       <div class="year" id="yv">${g.guess}</div>
-      <label for="yr" class="scale"><span>${YMIN}</span><span>Yılı seç</span><span>${YMAX}</span></label>
-      <input type="range" id="yr" min="${YMIN}" max="${YMAX}" value="${g.guess}">
-      <div class="nudge">${[-10, -1, 1, 10].map(n => `<button class="btn alt" data-n="${n}">${n > 0 ? '+' : ''}${n}</button>`).join('')}</div>
-      <div id="after"><div class="row"><button class="btn coral" id="ok">Tahminim bu</button></div></div>
+      <input type="range" id="yr" min="${YMIN}" max="${YMAX}" value="${g.guess}" aria-label="Yıl">
+      <div class="scale"><span>${YMIN}</span><span>${Math.round((YMIN + YMAX) / 2)}</span><span>${YMAX}</span></div>
+      <div class="nudge">${[-10, -1, 1, 10].map(n => `<button class="btn alt" data-n="${n}">${n > 0 ? '+' : '−'}${Math.abs(n)}</button>`).join('')}</div>
+      <div id="after"><div class="row" style="justify-content:center"><button class="btn coral" id="ok">Tahminim bu</button></div></div>
     </div>`);
-  const r = document.getElementById('yr'), yv = document.getElementById('yv');
+  const r = $('yr'), yv = $('yv');
   const set = v => { g.guess = Math.min(YMAX, Math.max(YMIN, v)); r.value = g.guess; yv.textContent = g.guess; };
   r.oninput = () => set(+r.value);
-  app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => set(g.guess + +b.dataset.n));
-  document.getElementById('ok').onclick = () => {
+  app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { set(g.guess + +b.dataset.n); sfx('tick'); });
+  $('ok').onclick = () => {
     const diff = Math.abs(g.guess - e.y);
     const pts = diff === 0 ? 100 : Math.max(0, 90 - diff * 2);
-    g.score += pts; if (!diff) award('tarihci');
+    g.score += pts;
+    if (!diff) { award('tarihci'); confetti(80); }
+    sfx(pts >= 50 ? 'ok' : 'bad'); floatPts(pts);
     r.disabled = true; app.querySelectorAll('[data-n]').forEach(b => b.disabled = true);
-    const pos = y => (y - YMIN) / (YMAX - YMIN) * 100;
-    const last = g.i === g.list.length - 1;
-    document.getElementById('after').innerHTML = `
-      <div class="line"><span style="left:${pos(g.guess)}%;background:var(--coral)"></span><em style="left:${Math.min(88, Math.max(12, pos(g.guess)))}%;top:${g.guess > e.y ? 12 : 30}px;color:var(--coral)">Sen: ${g.guess}</em>
-      <span style="left:${pos(e.y)}%;background:var(--ok)"></span><em style="left:${Math.min(88, Math.max(12, pos(e.y)))}%;top:${g.guess > e.y ? 30 : 12}px;color:var(--ok)">Doğru: ${e.y}</em></div>
-      <div class="note" style="margin-top:34px"><b>${diff === 0 ? 'Tam isabet! +100' : `${diff} yıl fark. +${pts}`}</b></div>
-      <div class="row"><button class="btn" id="next">${last ? 'Sonucu gör' : 'Sonraki olay'}</button></div>`;
-    document.getElementById('next').onclick = () => last ? finish('yil', g.score, g.list.length * 100, `${g.list.length} olayın yılını tahmin ettin.`, yearStart) : (g.i++, yearQ());
+    const pos = y => (y - YMIN) / (YMAX - YMIN) * 100, cl = p => Math.min(86, Math.max(14, p));
+    const last = g.i === g.list.length - 1, hi = g.guess > e.y;
+    const msg = diff === 0 ? 'Tam isabet!' : diff <= 10 ? 'Çok yakın!' : diff <= 30 ? 'Fena değil.' : 'Biraz uzak kaldı.';
+    $('after').innerHTML = `
+      <div class="line"><span style="left:${pos(g.guess)}%;background:var(--coral)"></span><em style="left:${cl(pos(g.guess))}%;top:${hi ? 14 : 36}px;color:var(--coral)">Sen: ${g.guess}</em>
+      <span style="left:${pos(e.y)}%;background:var(--ok)"></span><em style="left:${cl(pos(e.y))}%;top:${hi ? 36 : 14}px;color:var(--ok)">Doğru: ${e.y}</em></div>
+      <div class="note ${pts >= 50 ? '' : 'no'}">${pts >= 50 ? ICON_OK : ICON_NO}<div><b>${msg} ${diff ? diff + ' yıl fark.' : ''} +${pts}</b></div></div>
+      <div class="row" style="justify-content:center"><button class="btn" id="next">${last ? 'Sonucu gör' : 'Sonraki olay →'}</button></div>`;
+    $('next').onclick = () => last ? finish('yil', g.score, g.list.length * 100, `${g.list.length} olayın yılını tahmin ettin.`, yearStart) : (g.i++, yearQ());
   };
 }
 
 /* ---------- 4) atasözü ---------- */
-function provStart() {
-  const list = pick(D.atasozleri, 8);
-  G = { list, i: 0, score: 0, right: 0 }; provQ();
-}
+function provStart() { G = { list: pick(D.atasozleri, 8), i: 0, score: 0, right: 0 }; provQ(); }
 function provQ() {
   const g = G, p = g.list[g.i];
-  const others = pick(D.atasozleri.filter(x => x.c !== p.c).map(x => x.c), 3);
-  g.opts = shuffle([p.c, ...others]); g.locked = false;
+  g.opts = shuffle([p.c, ...pick(D.atasozleri.filter(x => x.c !== p.c).map(x => x.c), 3)]); g.locked = false;
   const [a, b] = p.s.split('___');
-  stage('Atasözünü tamamla', `
-    <div class="prog"><i style="width:${g.i / g.list.length * 100}%"></i></div>
+  stage(GAMES[3], `
+    ${hud(`Atasözü ${g.i + 1}/${g.list.length}`, `<span class="pill">${g.score} puan</span>`)}
+    ${prog(g.i, g.list.length)}
     <div class="qcard">
-      <div class="bar" style="margin:0"><span>Atasözü ${g.i + 1}/${g.list.length}</span><span>${g.score} puan</span></div>
-      <p class="q">${esc(a)}<span id="gap" style="border-bottom:3px solid var(--coral);padding:0 .6em">&nbsp;</span>${esc(b)}</p>
-      <div class="opts">${g.opts.map((o, k) => `<button class="opt" data-i="${k}">${esc(o)}</button>`).join('')}</div>
+      <p class="q" style="text-align:center;font-size:clamp(26px,4.4vw,38px)">“${esc(a)}<span id="gap" style="display:inline-block;min-width:3.5em;border-bottom:4px solid var(--coral);color:transparent">.</span>${esc(b)}”</p>
+      <div class="opts">${g.opts.map((o, k) => `<button class="opt" data-i="${k}"><i>${LET[k]}</i>${esc(o)}</button>`).join('')}</div>
       <div id="after"></div>
     </div>`);
   app.querySelectorAll('.opt').forEach(btn => btn.onclick = () => {
     if (g.locked) return; g.locked = true;
     const k = +btn.dataset.i, ok = g.opts[k] === p.c;
     if (ok) { g.score += 10; g.right++; }
+    sfx(ok ? 'ok' : 'bad'); floatPts(ok ? 10 : 0);
     app.querySelectorAll('.opt').forEach((x, j) => { x.disabled = true; if (g.opts[j] === p.c) x.classList.add('ok'); else if (j === k) x.classList.add('bad'); });
-    const gap = document.getElementById('gap'); gap.textContent = p.c; gap.style.color = 'var(--ok)';
+    const gap = $('gap'); gap.textContent = p.c; gap.style.color = 'var(--ok)'; gap.style.borderColor = 'var(--ok)';
     const last = g.i === g.list.length - 1;
-    document.getElementById('after').innerHTML = `<div class="row"><button class="btn" id="next">${last ? 'Sonucu gör' : 'Sonraki'}</button></div>`;
-    document.getElementById('next').onclick = () => last ? finish('atasozu', g.score, g.list.length * 10, `${g.list.length} atasözünden ${g.right} tanesini tamamladın.`, provStart) : (g.i++, provQ());
+    $('after').innerHTML = `<div class="row" style="justify-content:center"><button class="btn" id="next">${last ? 'Sonucu gör' : 'Sonraki →'}</button></div>`;
+    $('next').onclick = () => last ? finish('atasozu', g.score, g.list.length * 10, `${g.list.length} atasözünden ${g.right} tanesini tamamladın.`, provStart) : (g.i++, provQ());
   });
 }
 
@@ -330,26 +392,29 @@ function whoQ() {
   g.shown = 1; g.locked = false; g.opts = shuffle(w.o.map((t, k) => ({ t, ok: k === 0 })));
   const draw = () => {
     const pts = [40, 30, 20, 10][g.shown - 1];
-    stage('Kim bu?', `
-      <div class="prog"><i style="width:${g.i / g.list.length * 100}%"></i></div>
+    stage(GAMES[4], `
+      ${hud(`Kişi ${g.i + 1}/${g.list.length}`, `<span class="pill">${g.score} puan</span>`)}
+      ${prog(g.i, g.list.length)}
       <div class="qcard">
-        <div class="bar" style="margin:0"><span>Kişi ${g.i + 1}/${g.list.length}</span><span>${g.score} puan</span></div>
-        <ul class="clues">${w.c.map((c, k) => k < g.shown ? `<li>${esc(c)}</li>` : `<li class="hid">İpucu ${k + 1} gizli</li>`).join('')}</ul>
-        <p><b>Şimdi bilirsen: ${pts} puan</b></p>
-        <div class="opts">${g.opts.map((o, k) => `<button class="opt" data-i="${k}">${esc(o.t)}</button>`).join('')}</div>
-        <div id="after"><div class="row"><button class="btn alt" id="more" ${g.shown >= 4 ? 'disabled' : ''}>Bir ipucu daha aç</button></div></div>
+        <div class="who">${A.avatar()}
+          <ul class="clues">${w.c.map((c, k) => k < g.shown ? `<li>${esc(c)}</li>` : `<li class="hid">İpucu ${k + 1} gizli</li>`).join('')}</ul></div>
+        <p class="worth" id="worth">Şimdi bilirsen ${pts} puan</p>
+        <div class="opts">${g.opts.map((o, k) => `<button class="opt" data-i="${k}"><i>${LET[k]}</i>${esc(o.t)}</button>`).join('')}</div>
+        <div id="after"><div class="row"><button class="btn alt" id="more" ${g.shown >= 4 ? 'disabled' : ''}>Bir ipucu daha aç (−10)</button></div></div>
       </div>`);
-    document.getElementById('more').onclick = () => { g.shown++; draw(); };
+    $('more').onclick = () => { g.shown++; sfx('tap'); draw(); };
     app.querySelectorAll('.opt').forEach(btn => btn.onclick = () => {
       if (g.locked) return; g.locked = true;
       const k = +btn.dataset.i, ok = g.opts[k].ok;
-      if (ok) { g.score += pts; if (g.shown === 1) award('dedektif'); }
+      if (ok) { g.score += pts; if (g.shown === 1) { award('dedektif'); confetti(60); } }
+      sfx(ok ? 'ok' : 'bad'); floatPts(ok ? pts : 0);
       app.querySelectorAll('.opt').forEach((x, j) => { x.disabled = true; if (g.opts[j].ok) x.classList.add('ok'); else if (j === k) x.classList.add('bad'); });
       app.querySelectorAll('.clues li').forEach((li, j) => { li.textContent = w.c[j]; li.className = ''; });
+      $('worth').hidden = true;
       const last = g.i === g.list.length - 1;
-      document.getElementById('after').innerHTML = `<div class="note"><b>${ok ? `Bildin! +${pts}` : 'Olmadı.'}</b> Cevap: ${esc(w.o[0])}</div>
-        <div class="row"><button class="btn" id="next">${last ? 'Sonucu gör' : 'Sonraki kişi'}</button></div>`;
-      document.getElementById('next').onclick = () => last ? finish('kimbu', g.score, g.list.length * 40, `${g.list.length} gizemli kişiyi çözmeye çalıştın.`, whoStart) : (g.i++, whoQ());
+      $('after').innerHTML = `<div class="note ${ok ? '' : 'no'}">${ok ? ICON_OK : ICON_NO}<div><b>${ok ? `Bildin! +${pts}` : 'Olmadı.'}</b> Cevap: ${esc(w.o[0])}</div></div>
+        <div class="row"><button class="btn" id="next">${last ? 'Sonucu gör' : 'Sonraki kişi →'}</button></div>`;
+      $('next').onclick = () => last ? finish('kimbu', g.score, g.list.length * 40, `${g.list.length} gizemli kişiyi çözmeye çalıştın.`, whoStart) : (g.i++, whoQ());
     });
   };
   draw();
@@ -358,36 +423,36 @@ function whoQ() {
 /* ---------- 6) hızlı tur ---------- */
 function blitzStart() {
   G = { list: shuffle(D.dy), i: 0, right: 0, wrong: 0, left: 60, on: false };
-  stage('Hızlı tur', `<div class="qcard">
-      <div class="bar" style="margin:0"><span class="clock" id="clk">60</span><span id="bst">0 doğru · 0 yanlış</span></div>
-      <p class="big" id="st">60 saniyen var. Hazır olduğunda başla; ifadeler doğru mu yanlış mı, hemen karar ver.</p>
-      <div class="tf" id="tf" hidden><button style="background:var(--ok)" data-v="1">Doğru</button><button style="background:var(--bad)" data-v="0">Yanlış</button></div>
-      <div class="row" id="go"><button class="btn coral" id="start">Başla</button></div>
-      <p style="color:var(--soft);font-size:14px">Klavyeden D ya da sağ ok: doğru, Y ya da sol ok: yanlış.</p>
+  stage(GAMES[5], `
+    ${hud(`<span id="bst">0 doğru · 0 yanlış</span>`, `<span class="clock" id="clk">60</span>`)}
+    <div class="qcard">
+      <p class="big" id="st">60 saniyen var. İfadeler doğru mu yanlış mı, hemen karar ver!</p>
+      <div class="tf" id="tf" hidden><button class="n" data-v="0"><svg viewBox="0 0 30 30"><path d="M8 8l14 14M22 8L8 22"/></svg>Yanlış</button><button class="y" data-v="1"><svg viewBox="0 0 30 30"><path d="M6 15l6 6 12-13"/></svg>Doğru</button></div>
+      <div class="row" id="go" style="justify-content:center"><button class="btn coral" id="start" style="font-size:20px;padding:14px 40px">Başla</button></div>
+      <p style="color:var(--soft);font-size:14px;text-align:center;margin-bottom:0">Klavyede sağ ok ya da D: doğru · sol ok ya da Y: yanlış</p>
     </div>`);
-  const g = G, st = document.getElementById('st');
+  const g = G, st = $('st');
   const show = () => { st.textContent = g.list[g.i % g.list.length].s; };
   const ans = v => {
     if (!g.on) return;
     const ok = g.list[g.i % g.list.length].d === v;
-    ok ? g.right++ : g.wrong++;
+    ok ? g.right++ : g.wrong++; sfx(ok ? 'ok' : 'bad');
     const card = app.querySelector('.qcard'); card.classList.remove('flash-ok', 'flash-bad'); void card.offsetWidth; card.classList.add(ok ? 'flash-ok' : 'flash-bad');
-    document.getElementById('bst').textContent = `${g.right} doğru · ${g.wrong} yanlış`;
+    $('bst').textContent = `${g.right} doğru · ${g.wrong} yanlış`;
     g.i++; show();
   };
   app.querySelectorAll('#tf button').forEach(b => b.onclick = () => ans(b.dataset.v === '1'));
   g.key = e => { if (!g.on) return; const k = e.key.toLowerCase(); if (k === 'd' || k === 'arrowright') ans(true); if (k === 'y' || k === 'arrowleft') ans(false); };
-  document.getElementById('start').onclick = () => {
-    g.on = true; document.getElementById('go').hidden = true; document.getElementById('tf').hidden = false; show();
+  $('start').onclick = () => {
+    g.on = true; $('go').hidden = true; $('tf').hidden = false; show(); sfx('tap');
     const t0 = Date.now();
     tick = setInterval(() => {
-      g.left = 60 - Math.floor((Date.now() - t0) / 1000);
-      const c = document.getElementById('clk'); if (c) c.textContent = Math.max(0, g.left);
-      if (g.left <= 0) {
+      const l = 60 - Math.floor((Date.now() - t0) / 1000);
+      if (l !== g.left) { g.left = l; const c = $('clk'); if (c) c.textContent = Math.max(0, l); if (l <= 5 && l > 0) sfx('tick'); }
+      if (l <= 0) {
         g.on = false;
         if (g.right >= 15) award('hizli');
-        const score = Math.max(0, g.right * 10 - g.wrong * 5);
-        finish('hizli', score, 300, `60 saniyede ${g.right} doğru, ${g.wrong} yanlış.`, blitzStart);
+        finish('hizli', Math.max(0, g.right * 10 - g.wrong * 5), 300, `60 saniyede ${g.right} doğru, ${g.wrong} yanlış.`, blitzStart);
       }
     }, 200);
   };
@@ -397,9 +462,8 @@ addEventListener('keydown', e => { if (G && G.key) G.key(e); });
 /* ---------- günün turu ---------- */
 function dailyStart() {
   const d = today(), r = seeded('kulturlen-' + d);
-  const list = pick(D.sorular, 5, r);
   quizPlay({
-    id: 'gunluk', title: 'Günün kültür turu · ' + d.split('-').reverse().join('.'), list, spare: [], timed: false, jokers: false, again: dailyStart,
+    g: { ...DAILY, ad: 'Günün turu · ' + d.split('-').reverse().join('.') }, id: 'gunluk', list: pick(D.sorular, 5, r), spare: [], timed: false, jokers: false, again: dailyStart,
     onEnd: () => {
       if (S.daily.last === d) return;
       const y = new Date(); y.setDate(y.getDate() - 1);
@@ -411,23 +475,23 @@ function dailyStart() {
 }
 
 /* ---------- profil ---------- */
-const BADGE = on => `<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 3l5 12 13 1-10 8 3 13-11-7-11 7 3-13L4 16l13-1z" fill="${on ? '#e0452e' : 'none'}" stroke="${on ? '#e0452e' : 'currentColor'}" stroke-width="2"/></svg>`;
 function profile() {
   const li = level(), lv = D.seviyeler[li], nx = D.seviyeler[li + 1];
   const pct = nx ? (S.xp - lv.xp) / (nx.xp - lv.xp) * 100 : 100;
   app.innerHTML = `<section class="band"><div class="wrap">
-    <div class="lvl"><h1 style="margin:0">${esc(lv.ad)}</h1>
+    <div class="lvl">${A.emblem(li + 1)}<div><h1 style="margin:0">${esc(lv.ad)}</h1>
       <div>${S.xp} XP ${nx ? `· ${esc(nx.ad)} seviyesine ${nx.xp - S.xp} XP kaldı` : '· en yüksek seviye'}</div>
-      <div class="meter"><i style="width:${pct}%"></i></div></div>
-    <h2 style="margin-top:32px">En iyi skorlar</h2>
-    <div class="bests">${[...GAMES, { id: 'gunluk', ad: 'Günün turu' }].map(g => `<div><span>${g.ad}</span><b>${S.best[g.id] ?? '–'}</b></div>`).join('')}</div>
-    <h2 style="margin-top:32px">Rozetler</h2>
-    <div class="badges">${D.rozetler.map(b => { const on = S.badges.includes(b.id); return `<div class="badge ${on ? '' : 'off'}">${BADGE(on)}<div><b>${esc(b.ad)}</b><span>${esc(b.a)}</span></div></div>`; }).join('')}</div>
-    <div class="row" style="margin-top:32px"><button class="btn alt" id="reset">İlerlemeyi sıfırla</button><span id="rs"></span></div>
+      <div class="meter"><i style="width:${pct}%"></i></div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><span class="pill fire">${FIRE} ${S.daily.streak} gün seri</span><span class="pill" style="color:var(--ink)">${Object.values(S.played).reduce((a, b) => a + b, 0)} oyun oynandı</span></div></div></div>
+    <h2 style="margin-top:40px">En iyi skorlar</h2>
+    <div class="bests">${[...GAMES, DAILY].map(g => { const b = S.best[g.id], st = starsFor(b, MAX[g.id]); return `<div style="--c:${g.s}"><span>${g.id === 'gunluk' ? 'Günün turu' : g.ad}</span><b>${b ?? '–'}</b><span class="stars">${[1, 2, 3].map(k => A.star(k <= st)).join('')}</span></div>`; }).join('')}</div>
+    <h2 style="margin-top:40px">Rozetler <small style="font:700 18px Nunito,sans-serif;color:var(--soft)">${S.badges.length}/${D.rozetler.length}</small></h2>
+    <div class="badges">${D.rozetler.map((b, i) => { const on = S.badges.includes(b.id); return `<div class="badge ${on ? '' : 'off'}">${A.badge(i, on)}<div><b>${esc(b.ad)}</b><span>${esc(b.a)}</span></div></div>`; }).join('')}</div>
+    <div class="row" style="margin-top:40px"><button class="btn alt" id="reset">İlerlemeyi sıfırla</button></div>
   </div></section>`;
-  const rb = document.getElementById('reset');
+  const rb = $('reset');
   rb.onclick = () => {
-    if (rb.dataset.sure) { S = blank(); save(); route(); toast('İlerleme sıfırlandı'); return; }
+    if (rb.dataset.sure) { const m = S.mute; S = blank(); S.mute = m; save(); route(); toast('İlerleme sıfırlandı'); return; }
     rb.dataset.sure = 1; rb.textContent = 'Emin misin? Tekrar bas'; rb.classList.add('coral');
   };
 }
