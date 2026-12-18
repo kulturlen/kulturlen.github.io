@@ -2,6 +2,8 @@
 
 Türk ve dünya kültürünü oyunlarla öğreten, kurulum gerektirmeyen bir web sitesi. Saf HTML, CSS ve JavaScript; derleme adımı yok.
 
+Canlı adres: https://kulturlen.github.io
+
 Görünüm: lacivert, krem ve altın renklerde klasik bir tasarım. Logo, `js/art.js` içindeki `seal()` ile çizilen yuvarlak amblemdir (sütun, defne dalları, cami silueti, doğan güneş).
 
 ## Oyunlar
