@@ -27,7 +27,7 @@ python3 -m http.server 8000
 
 ## İçerik ekleme
 
-Sorular `js/data.js`, `js/data2.js`, `js/data3.js` ve `js/data4.js` içinde (604 bilgi sorusu, 14 eşleştirme seti, 71 olay, 71 atasözü, 89 kişi, 120 doğru/yanlış). Oyun son görülen soruları tarayıcıda hatırlar ve önce görülmemiş olanları sorar, böylece turlar kendini tekrar etmez. Çoktan seçmeli sorularda **doğru cevap her zaman ilk seçenektir**; oyun seçenekleri kendisi karıştırır.
+Sorular `js/data.js` ile `js/data5.js` arasındaki dosyalarda (799 bilgi sorusu, 15 eşleştirme seti, 79 olay, 78 atasözü, 96 kişi, 139 doğru/yanlış). Oyun son görülen soruları tarayıcıda hatırlar ve önce görülmemiş olanları sorar, böylece turlar kendini tekrar etmez. Çoktan seçmeli sorularda **doğru cevap her zaman ilk seçenektir**; oyun seçenekleri kendisi karıştırır.
 
 ```js
 { k: 'tarih', q: 'Soru metni?', o: ['Doğru', 'Yanlış 1', 'Yanlış 2', 'Yanlış 3'], n: 'Cevaptan sonra gösterilen kısa bilgi.' },
