@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kültürlen · Oyuncu profili (önizleme)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--navy:#13233f;--deep:#0d1a30;--gold:#c49a45;--gold2:#e2c27d;--cream:#f6efe0;--paper:#fffbf3;--bg:#f4eee2;--ink:#1b2333;--soft:#6b7280;--line:#e6dcc6;--ok:#2e7d55}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.5 Manrope,system-ui,sans-serif}
+.pat{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23e2c27d' stroke-width='1' opacity='.13'%3E%3Cpath d='M40 6l9 25 25 9-25 9-9 25-9-25-25-9 25-9z'/%3E%3Ccircle cx='40' cy='40' r='9'/%3E%3C/g%3E%3C/svg%3E")}
+.demo{background:var(--gold2);color:var(--navy);text-align:center;font:700 13px Manrope;padding:8px 12px;letter-spacing:.02em}
+.top{background:radial-gradient(90% 120% at 50% 0,#22396a,#13233f 55%,#0d1a30);color:var(--cream);padding:40px 20px 90px;position:relative}
+.wrap{max-width:980px;margin:0 auto}
+.back{color:var(--gold2);text-decoration:none;font-weight:700;font-size:14px}
+.hero{display:flex;gap:28px;align-items:center;margin-top:22px;flex-wrap:wrap}
+.av{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;position:relative;flex:none;cursor:pointer;border:3px solid var(--gold2);box-shadow:0 0 0 7px rgba(13,26,48,.7),0 0 0 8px rgba(226,194,125,.5),0 22px 40px -12px rgba(0,0,0,.6)}
+.av svg{width:58%;height:58%;fill:none;stroke:var(--cream);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.av .ed{position:absolute;right:-2px;bottom:4px;width:36px;height:36px;border-radius:50%;background:var(--gold2);color:var(--navy);display:grid;place-items:center;font:800 15px Manrope;border:3px solid var(--navy)}
+.who .caps{font:700 12px Cinzel;letter-spacing:.28em;color:var(--gold2)}
+.name{display:flex;align-items:center;gap:10px;margin-top:6px}
+.name input{font:800 clamp(30px,5vw,46px)/1.1 "Playfair Display",serif;color:var(--cream);background:transparent;border:0;border-bottom:2px dashed rgba(226,194,125,.35);width:min(420px,70vw);padding:2px 0;outline:none}
+.name input:focus{border-bottom-color:var(--gold2)}
+.since{color:rgba(246,239,224,.7);font-size:14px;margin-top:6px}
+.lvlrow{display:flex;align-items:center;gap:14px;margin-top:14px}
+.lvlrow .emb{width:56px;height:56px;flex:none}
+.meter{height:10px;border-radius:99px;background:rgba(246,239,224,.15);overflow:hidden;width:min(360px,60vw);margin-top:6px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#c49a45,#f1d58e);border-radius:99px}
+.lvlrow b{font:700 20px "Playfair Display",serif}
+.lvlrow small{display:block;color:rgba(246,239,224,.75);font-size:13px}
+
+.pick{display:none;margin-top:22px;background:rgba(13,26,48,.6);border:1px solid rgba(226,194,125,.35);border-radius:14px;padding:16px}
+.pick.on{display:block}
+.pick p{font-size:14px;color:rgba(246,239,224,.8);margin-bottom:12px}
+.pick .row{display:flex;gap:12px;flex-wrap:wrap}
+.pick button{width:58px;height:58px;border-radius:50%;border:2px solid transparent;display:grid;place-items:center;cursor:pointer}
+.pick button.sel{border-color:var(--gold2);box-shadow:0 0 0 4px rgba(226,194,125,.3)}
+.pick svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+
+main{margin-top:-56px;position:relative;padding:0 20px 60px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
+.st{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;box-shadow:0 18px 30px -22px rgba(19,35,63,.45)}
+.st b{display:block;font:800 34px/1 "Playfair Display",serif;color:var(--navy)}
+.st span{font-size:13px;color:var(--soft);font-weight:700}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:22px;box-shadow:0 18px 30px -24px rgba(19,35,63,.45)}
+.card h2{font:800 24px "Playfair Display",serif;color:var(--navy);display:flex;align-items:baseline;gap:10px;margin-bottom:16px}
+.card h2 small{font:700 14px Manrope;color:var(--soft)}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:22px}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.cats div{display:grid;grid-template-columns:120px 1fr 48px;align-items:center;gap:12px;margin:10px 0;font-weight:700;font-size:14px}
+.cats .bar{height:12px;border-radius:99px;background:#efe6d3;overflow:hidden}
+.cats .bar i{display:block;height:100%;border-radius:99px}
+.cats em{font-style:normal;text-align:right;color:var(--soft)}
+.best{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.best div{border-radius:12px;padding:12px 14px;color:#fff;position:relative;overflow:hidden}
+.best div:after{content:"";position:absolute;inset:4px;border:1px solid rgba(255,255,255,.25);border-radius:9px}
+.best span{font-size:12.5px;font-weight:700;opacity:.9}
+.best b{display:block;font:800 26px "Playfair Display",serif}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:720px){.badges{grid-template-columns:repeat(2,1fr)}}
+.bd{text-align:center;padding:12px 8px;border-radius:12px;border:1px solid var(--line);background:#fff}
+.bd svg{width:64px;height:64px}
+.bd b{display:block;font-size:14px;margin-top:6px}
+.bd span{font-size:12px;color:var(--soft)}
+.bd.off{opacity:.45;filter:grayscale(1)}
+.cal{display:grid;grid-template-columns:repeat(14,1fr);gap:5px}
+.cal i{aspect-ratio:1;border-radius:4px;background:#efe6d3}
+.cal i.a{background:#e2c27d}.cal i.b{background:#c49a45}.cal i.c{background:#8a6526}
+.code{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:820px){.code{grid-template-columns:1fr}}
+.code p{font-size:14px;color:var(--soft);margin-bottom:10px}
+.box{font:700 15px ui-monospace,Menlo,monospace;background:var(--navy);color:var(--gold2);border-radius:10px;padding:14px;word-break:break-all;min-height:54px;letter-spacing:.04em}
+textarea{width:100%;min-height:54px;font:600 14px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;resize:vertical}
+.btn{margin-top:10px;border:0;border-radius:999px;padding:11px 20px;font:800 14px Manrope;cursor:pointer;background:var(--navy);color:var(--cream)}
+.btn.g{background:linear-gradient(180deg,#f1d58e,#c49a45);color:var(--navy)}
+.msg{font-size:13px;font-weight:700;margin-top:8px;min-height:18px}
+.toggle{display:flex;gap:8px;justify-content:center;margin-top:26px}
+.toggle button{border:1px solid var(--gold);background:transparent;color:var(--navy);border-radius:999px;padding:8px 16px;font:700 13px Manrope;cursor:pointer}
+.toggle button.on{background:var(--navy);color:var(--cream);border-color:var(--navy)}
+</style>
+</head>
+<body>
+<div class="demo">ÖNİZLEME · Bu sayfa siteye bağlı değil, örnek verilerle gösteriliyor</div>
+
+<header class="top pat">
+  <div class="wrap">
+    <a class="back" href="./">← Kültürlen</a>
+    <div class="hero">
+      <div class="av" id="av" title="Avatarı değiştir"></div>
+      <div class="who">
+        <div class="caps">Oyuncu profili</div>
+        <div class="name"><input id="nm" maxlength="24" aria-label="Oyuncu adı"></div>
+        <div class="since" id="since"></div>
+        <div class="lvlrow" id="lvl"></div>
+      </div>
+    </div>
+    <div class="pick" id="pick"><p>Avatarını seç, rengine dokun:</p><div class="row" id="pickrow"></div></div>
+  </div>
+</header>
+
+<main><div class="wrap">
+  <div class="stats" id="stats"></div>
+
+  <div class="two">
+    <section class="card"><h2>Kategorilerde başarın</h2><div class="cats" id="cats"></div></section>
+    <section class="card"><h2>En iyi skorlar</h2><div class="best" id="best"></div></section>
+  </div>
+
+  <section class="card"><h2>Son 4 hafta <small>her kare bir gün</small></h2><div class="cal" id="cal"></div></section>
+
+  <section class="card"><h2>Rozetler <small id="bc"></small></h2><div class="badges" id="badges"></div></section>
+
+  <section class="card">
+    <h2>Profil kodu <small>başka cihaza taşımak için</small></h2>
+    <div class="code">
+      <div><p>Bu kodu kopyalayıp telefonuna ya da başka bir bilgisayara yapıştırırsan aynı profille devam edersin. Üyelik ya da şifre gerekmez.</p>
+        <div class="box" id="code"></div><button class="btn g" id="copy">Kodu kopyala</button><div class="msg" id="cm"></div></div>
+      <div><p>Başka bir cihazdaki kodu buraya yapıştır:</p>
+        <textarea id="inp" placeholder="KLT-..."></textarea><button class="btn" id="load">Profili yükle</button><div class="msg" id="lm"></div></div>
+    </div>
+  </section>
+
+  <div class="toggle"><button id="tDemo" class="on">Örnek profil</button><button id="tMine">Benim verilerim</button></div>
+</div></main>
+
+<script src="js/data.js?v=6"></script>
+<script src="js/art.js?v=6"></script>
+<script>
+const D = window.KD, A = window.KA;
+const ICONS = {
+  bilge: '<path d="M30 70V38l20-12 20 12v32M24 70h52M42 70V50h16v20"/>',
+  kalem: '<path d="M28 72l6-18 30-30 12 12-30 30zM58 30l12 12"/>',
+  pusula: '<circle cx="50" cy="50" r="26"/><path d="M58 42l-6 14-14 6 6-14z"/>',
+  lale: '<path d="M50 74V50M50 50c-12 0-18-10-16-24 6 4 10 6 16 0 6 6 10 4 16 0 2 14-4 24-16 24zM50 64c-8 0-12-6-14-10M50 64c8 0 12-6 14-10"/>',
+  yildiz: '<path d="M50 24l8 17 18 2-13 12 4 18-17-9-17 9 4-18-13-12 18-2z"/>',
+  kitap: '<path d="M26 30c8-4 16-4 24 2 8-6 16-6 24-2v40c-8-4-16-4-24 2-8-6-16-6-24-2zM50 32v40"/>',
+  nota: '<path d="M42 66V30l26-6v36"/><circle cx="36" cy="66" r="7"/><circle cx="62" cy="60" r="7"/>',
+  ay: '<path d="M60 26a24 24 0 1 0 14 40 20 20 0 0 1-14-40z"/>'
+};
+const COLS = ['#9b2c3a', '#1f6b6f', '#9a7224', '#2f5f98', '#5b4a8b', '#4d6b3c', '#a04d2a', '#13233f'];
+const GAMES = [['yarisma', 'Bilgi yarışması', '#9b2c3a'], ['eslestir', 'Eşleştir', '#1f6b6f'], ['yil', 'Hangi yıl?', '#9a7224'], ['atasozu', 'Atasözü', '#2f5f98'], ['kimbu', 'Kim bu?', '#5b4a8b'], ['hizli', 'Hızlı tur', '#4d6b3c']];
+
+const DEMO = { ad: 'Metehan', av: 'bilge', renk: '#9b2c3a', since: '2026-12-14', xp: 1340, streak: 5, games: 47, correct: 312, answered: 401,
+  best: { yarisma: 180, eslestir: 92, yil: 455, atasozu: 70, kimbu: 160, hizli: 14 },
+  cats: { tarih: 82, cografya: 76, edebiyat: 64, sanat: 58, bilim: 71, gelenek: 88 },
+  badges: ['ilk', 'tam', 'hatasiz', 'dedektif', 'kasif'], days: 'abcbaa.cbab.acbaab.bcaa.bcba' };
+
+function mine() {
+  let s = {}, p = {};
+  try { s = JSON.parse(localStorage.getItem('kulturlen.v1') || '{}'); } catch (e) {}
+  try { p = JSON.parse(localStorage.getItem('kulturlen.profil.onizleme') || '{}'); } catch (e) {}
+  const played = s.played || {};
+  return { ad: p.ad || 'Oyuncu', av: p.av || 'yildiz', renk: p.renk || '#2f5f98', since: p.since || new Date().toISOString().slice(0, 10),
+    xp: s.xp || 0, streak: (s.daily || {}).streak || 0, games: Object.values(played).reduce((a, b) => a + b, 0), correct: null, answered: null,
+    best: s.best || {}, cats: null, badges: s.badges || [], days: '' };
+}
+
+let P = JSON.parse(JSON.stringify(DEMO)), MODE = 'demo';
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const icon = k => `<svg viewBox="0 0 100 100">${ICONS[k]}</svg>`;
+const bg = c => `radial-gradient(circle at 50% 30%, color-mix(in srgb, ${c} 72%, #fff), ${c})`;
+
+function encode(p) {
+  const o = { a: p.ad, v: p.av, r: p.renk, s: p.since, x: p.xp, k: p.streak, g: p.games, b: p.best, z: p.badges };
+  const raw = btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/, '');
+  return 'KLT-' + raw;
+}
+function decode(code) {
+  const raw = code.trim().replace(/^KLT-/i, '');
+  const o = JSON.parse(decodeURIComponent(escape(atob(raw))));
+  return Object.assign(JSON.parse(JSON.stringify(P)), { ad: o.a, av: o.v, renk: o.r, since: o.s, xp: o.x, streak: o.k, games: o.g, best: o.b || {}, badges: o.z || [] });
+}
+
+function render() {
+  const av = $('av');
+  av.style.background = bg(P.renk);
+  av.innerHTML = icon(P.av) + '<span class="ed">✎</span>';
+  $('nm').value = P.ad;
+  const d = new Date(P.since);
+  $('since').textContent = 'Katılım: ' + d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  let li = 0; D.seviyeler.forEach((l, i) => { if (P.xp >= l.xp) li = i; });
+  const lv = D.seviyeler[li], nx = D.seviyeler[li + 1];
+  const pct = nx ? (P.xp - lv.xp) / (nx.xp - lv.xp) * 100 : 100;
+  $('lvl').innerHTML = `${A.emblem(li + 1)}<div><b>${esc(lv.ad)}</b><small>${P.xp} XP${nx ? ` · ${esc(nx.ad)} seviyesine ${nx.xp - P.xp} XP` : ' · en yüksek seviye'}</small><div class="meter"><i style="width:${pct}%"></i></div></div>`;
+
+  const rate = P.answered ? '%' + Math.round(P.correct / P.answered * 100) : '–';
+  $('stats').innerHTML = [[P.games, 'oyun oynandı'], [rate, 'doğru cevap oranı'], [P.streak + ' gün', 'günlük seri'], [P.badges.length + '/' + D.rozetler.length, 'rozet']]
+    .map(([v, t]) => `<div class="st"><b>${v}</b><span>${t}</span></div>`).join('');
+
+  $('cats').innerHTML = D.kategoriler.map(c => { const v = P.cats ? P.cats[c.id] : null;
+    return `<div><span>${esc(c.ad)}</span><span class="bar"><i style="width:${v || 0}%;background:${c.renk}"></i></span><em>${v == null ? '–' : '%' + v}</em></div>`; }).join('')
+    + (P.cats ? '' : '<p style="font-size:13px;color:var(--soft)">Bu istatistik şu an sitede tutulmuyor. Profil eklenirse oynadıkça dolacak.</p>');
+
+  $('best').innerHTML = GAMES.map(([id, ad, c]) => `<div style="background:${bg(c)}"><span>${ad}</span><b>${P.best[id] ?? '–'}</b></div>`).join('');
+
+  const days = P.days || '';
+  $('cal').innerHTML = Array.from({ length: 28 }, (_, i) => { const ch = days[i] || '.'; return `<i class="${ch === '.' ? '' : ch}"></i>`; }).join('');
+
+  $('bc').textContent = P.badges.length + '/' + D.rozetler.length;
+  $('badges').innerHTML = D.rozetler.map((b, i) => { const on = P.badges.includes(b.id);
+    return `<div class="bd ${on ? '' : 'off'}">${A.badge(i, on)}<b>${esc(b.ad)}</b><span>${esc(b.a)}</span></div>`; }).join('');
+
+  $('code').textContent = encode(P);
+  $('pickrow').innerHTML = Object.keys(ICONS).map(k => `<button data-k="${k}" class="${k === P.av ? 'sel' : ''}" style="background:${bg(P.renk)}" aria-label="${k}">${icon(k)}</button>`).join('')
+    + '<span style="width:100%"></span>' + COLS.map(c => `<button data-c="${c}" class="${c === P.renk ? 'sel' : ''}" style="background:${bg(c)};width:40px;height:40px" aria-label="renk"></button>`).join('');
+}
+
+function persist() { if (MODE === 'mine') try { localStorage.setItem('kulturlen.profil.onizleme', JSON.stringify({ ad: P.ad, av: P.av, renk: P.renk, since: P.since })); } catch (e) {} }
+
+$('av').onclick = () => $('pick').classList.toggle('on');
+$('pickrow').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k) P.av = b.dataset.k; if (b.dataset.c) P.renk = b.dataset.c; persist(); render(); $('pick').classList.add('on'); };
+$('nm').oninput = e => { P.ad = e.target.value || 'Oyuncu'; $('code').textContent = encode(P); persist(); };
+$('copy').onclick = () => { const t = $('code').textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { $('cm').textContent = 'Kopyalandı.'; }, () => { $('cm').textContent = 'Kopyalanamadı, kodu elle seç.'; }); };
+$('load').onclick = () => { try { P = decode($('inp').value); render(); $('lm').style.color = 'var(--ok)'; $('lm').textContent = 'Profil yüklendi: ' + P.ad + ' (önizlemede kalıcı değil)'; } catch (e) { $('lm').style.color = '#b23a3a'; $('lm').textContent = 'Kod okunamadı. Tamamını yapıştırdığından emin ol.'; } };
+$('tDemo').onclick = () => { MODE = 'demo'; P = JSON.parse(JSON.stringify(DEMO)); $('tDemo').classList.add('on'); $('tMine').classList.remove('on'); render(); };
+$('tMine').onclick = () => { MODE = 'mine'; P = mine(); $('tMine').classList.add('on'); $('tDemo').classList.remove('on'); render(); };
+render();
+</script>
+</body>
+</html>
