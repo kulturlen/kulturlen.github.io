@@ -13,7 +13,7 @@ Görünüm: lacivert, krem ve altın renklerde klasik bir tasarım. Logo, `js/ar
 - **Kim bu?**: ipuçları birer birer açılır, erken bilen çok puan alır.
 - **Hızlı tur**: 30 saniyede doğru mu yanlış mı (klavyeden D/Y ya da ok tuşları).
 - **Günün kültür turu**: herkese aynı 5 soru, tarihe göre seçilir; günlük seri tutulur.
-- **Profil**: XP, seviyeler (Meraklı'dan Yaşayan ansiklopedi'ye), 8 rozet, en iyi skorlar.
+- **Profil**: ad ve avatar, XP ve seviyeler (Meraklı'dan Yaşayan ansiklopedi'ye), doğru oranı, kategori başarısı, son 4 hafta takvimi, 8 rozet, en iyi skorlar ve başka cihaza taşımak için profil kodu.
 
 İlerleme tarayıcının `localStorage`'ında saklanır; sunucu gerekmez.
 
