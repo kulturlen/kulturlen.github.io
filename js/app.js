@@ -24,6 +24,7 @@ let S;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { S = blank(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const level = () => { let i = 0; D.seviyeler.forEach((l, k) => { if (S.xp >= l.xp) i = k; }); return i; };
+const track = (ok, c) => { const t = S.st = S.st || { a: 0, o: 0, c: {} }; t.a++; if (ok) t.o++; if (c) { const x = t.c[c] = t.c[c] || [0, 0]; x[1]++; if (ok) x[0]++; } save(); };
 const award = id => { if (!S.badges.includes(id)) { S.badges.push(id); const b = D.rozetler.find(x => x.id === id); setTimeout(() => { toast('Yeni rozet: ' + b.ad); sfx('badge'); }, 700); } };
 
 
@@ -191,6 +192,8 @@ function finish(id, score, max, line, again) {
   if (isBest) S.best[id] = score;
   S.xp += score;
   S.played[id] = (S.played[id] || 0) + 1;
+  S.days = S.days || {}; S.days[today()] = (S.days[today()] || 0) + 1;
+  const dk = Object.keys(S.days).sort(); while (dk.length > 60) delete S.days[dk.shift()];
   award('ilk');
   if (GAMES.every(x => S.played[x.id])) award('kasif');
   save(); nav();
@@ -284,6 +287,7 @@ function quizAnswer(k) {
   g.streak = ok ? g.streak + 1 : 0;
   const pts = ok ? 10 + (g.timed ? Math.round(Math.max(0, g.left) / 2) : 0) : 0;
   g.score += pts; if (ok) g.right++;
+  track(ok, q.k);
   app.querySelectorAll('.opt').forEach((b, j) => { b.disabled = true; if (g.opts[j].ok) b.classList.add('ok'); else if (j === k) b.classList.add('bad'); });
   sfx(ok ? 'ok' : 'bad'); floatPts(pts);
   if (ok && g.streak >= 3) confetti(40, .5, .45);
@@ -404,6 +408,7 @@ function provQ() {
   app.querySelectorAll('.opt').forEach(btn => btn.onclick = () => {
     if (g.locked) return; g.locked = true;
     const k = +btn.dataset.i, ok = g.opts[k] === p.c;
+    track(ok);
     if (ok) { g.score += 10; g.right++; }
     sfx(ok ? 'ok' : 'bad'); floatPts(ok ? 10 : 0);
     app.querySelectorAll('.opt').forEach((x, j) => { x.disabled = true; if (g.opts[j] === p.c) x.classList.add('ok'); else if (j === k) x.classList.add('bad'); });
@@ -435,6 +440,7 @@ function whoQ() {
     app.querySelectorAll('.opt').forEach(btn => btn.onclick = () => {
       if (g.locked) return; g.locked = true;
       const k = +btn.dataset.i, ok = g.opts[k].ok;
+      track(ok);
       if (ok) { g.score += pts; if (g.shown === 1) { award('dedektif'); confetti(60); } }
       sfx(ok ? 'ok' : 'bad'); floatPts(ok ? pts : 0);
       app.querySelectorAll('.opt').forEach((x, j) => { x.disabled = true; if (g.opts[j].ok) x.classList.add('ok'); else if (j === k) x.classList.add('bad'); });
@@ -466,6 +472,7 @@ function blitzStart() {
   const ans = v => {
     if (!g.on) return;
     const ok = g.list[g.i % g.list.length].d === v;
+    track(ok);
     ok ? g.right++ : g.wrong++; sfx(ok ? 'ok' : 'bad');
     const card = app.querySelector('.qcard'); card.classList.remove('flash-ok', 'flash-bad'); void card.offsetWidth; card.classList.add(ok ? 'flash-ok' : 'flash-bad');
     $('bst').textContent = `${g.right} doğru · ${g.wrong} yanlış`;
@@ -505,20 +512,98 @@ function dailyStart() {
 }
 
 /* ---------- profil ---------- */
+const PICONS = {
+  bilge: '<path d="M30 70V38l20-12 20 12v32M24 70h52M42 70V50h16v20"/>',
+  kalem: '<path d="M28 72l6-18 30-30 12 12-30 30zM58 30l12 12"/>',
+  pusula: '<circle cx="50" cy="50" r="26"/><path d="M58 42l-6 14-14 6 6-14z"/>',
+  lale: '<path d="M50 74V50M50 50c-12 0-18-10-16-24 6 4 10 6 16 0 6 6 10 4 16 0 2 14-4 24-16 24zM50 64c-8 0-12-6-14-10M50 64c8 0 12-6 14-10"/>',
+  yildiz: '<path d="M50 24l8 17 18 2-13 12 4 18-17-9-17 9 4-18-13-12 18-2z"/>',
+  kitap: '<path d="M26 30c8-4 16-4 24 2 8-6 16-6 24-2v40c-8-4-16-4-24 2-8-6-16-6-24-2zM50 32v40"/>',
+  nota: '<path d="M42 66V30l26-6v36"/><circle cx="36" cy="66" r="7"/><circle cx="62" cy="60" r="7"/>',
+  ay: '<path d="M60 26a24 24 0 1 0 14 40 20 20 0 0 1-14-40z"/>'
+};
+const PCOLS = ['#9b2c3a', '#1f6b6f', '#9a7224', '#2f5f98', '#5b4a8b', '#4d6b3c', '#a04d2a', '#13233f'];
+const pIcon = k => `<svg viewBox="0 0 100 100" aria-hidden="true">${PICONS[k] || PICONS.yildiz}</svg>`;
+const pBg = c => `radial-gradient(circle at 50% 30%, color-mix(in srgb, ${c} 72%, #fff), ${c})`;
+const prof = () => { S.prof = Object.assign({ ad: 'Oyuncu', av: 'yildiz', renk: '#2f5f98', since: today() }, S.prof || {}); return S.prof; };
+const KEEP = ['xp', 'best', 'badges', 'played', 'daily', 'st', 'days', 'prof'];
+const pCode = () => { const o = {}; KEEP.forEach(k => { if (S[k] != null) o[k] = S[k]; }); return 'KLT-' + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/, ''); };
+const pRead = c => {
+  const o = JSON.parse(decodeURIComponent(escape(atob(c.trim().replace(/^KLT-/i, '')))));
+  if (typeof o.xp !== 'number' || !o.best) throw 0;
+  const num = v => Math.max(0, Math.floor(+v || 0)), obj = (x, f) => { const r = {}; for (const k in (x || {})) if (/^[\w-]{1,20}$/.test(k)) r[k] = f(x[k]); return r; };
+  const ids = D.rozetler.map(b => b.id), pr = o.prof || {};
+  return {
+    xp: num(o.xp), best: obj(o.best, num), played: obj(o.played, num),
+    badges: (o.badges || []).filter(b => ids.includes(b)),
+    daily: { last: /^\d{4}-\d{2}-\d{2}$/.test((o.daily || {}).last) ? o.daily.last : '', streak: num((o.daily || {}).streak) },
+    st: { a: num((o.st || {}).a), o: num((o.st || {}).o), c: obj((o.st || {}).c, x => [num(x && x[0]), num(x && x[1])]) },
+    days: obj(o.days, num),
+    prof: { ad: String(pr.ad || 'Oyuncu').slice(0, 24), av: PICONS[pr.av] ? pr.av : 'yildiz', renk: PCOLS.includes(pr.renk) ? pr.renk : '#2f5f98', since: /^\d{4}-\d{2}-\d{2}$/.test(pr.since) ? pr.since : today() }
+  };
+};
+
 function profile() {
+  const P = prof(); save();
   const li = level(), lv = D.seviyeler[li], nx = D.seviyeler[li + 1];
   const pct = nx ? (S.xp - lv.xp) / (nx.xp - lv.xp) * 100 : 100;
-  app.innerHTML = `<section class="band"><div class="wrap">
-    <div class="lvl">${A.emblem(li + 1)}<div><h1 style="margin:0">${esc(lv.ad)}</h1>
-      <div>${S.xp} XP ${nx ? `· ${esc(nx.ad)} seviyesine ${nx.xp - S.xp} XP kaldı` : '· en yüksek seviye'}</div>
-      <div class="meter"><i style="width:${pct}%"></i></div>
-      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><span class="pill fire">${FIRE} ${S.daily.streak} gün seri</span><span class="pill" style="color:var(--ink)">${Object.values(S.played).reduce((a, b) => a + b, 0)} oyun oynandı</span></div></div></div>
-    <h2 style="margin-top:40px">En iyi skorlar</h2>
-    <div class="bests">${[...GAMES, DAILY].map(g => { const b = S.best[g.id], st = starsFor(b, MAX[g.id]); return `<div style="--c:${g.c}"><span>${g.id === 'gunluk' ? 'Günün turu' : g.ad}</span><b>${b ?? '–'}</b><span class="stars">${[1, 2, 3].map(k => A.star(k <= st)).join('')}</span></div>`; }).join('')}</div>
-    <h2 style="margin-top:40px">Rozetler <small style="font:700 18px Manrope,sans-serif;color:var(--soft)">${S.badges.length}/${D.rozetler.length}</small></h2>
-    <div class="badges">${D.rozetler.map((b, i) => { const on = S.badges.includes(b.id); return `<div class="badge ${on ? '' : 'off'}">${A.badge(i, on)}<div><b>${esc(b.ad)}</b><span>${esc(b.a)}</span></div></div>`; }).join('')}</div>
-    <div class="row" style="margin-top:40px"><button class="btn alt" id="reset">İlerlemeyi sıfırla</button></div>
-  </div></section>`;
+  const st = S.st || { a: 0, o: 0, c: {} };
+  const games = Object.values(S.played).reduce((a, b) => a + b, 0);
+  const days = S.days || {};
+  const cal = Array.from({ length: 28 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 27 + i); const n = days[today(d)] || 0;
+    return `<i class="${n >= 4 ? 'c' : n >= 2 ? 'b' : n ? 'a' : ''}" title="${today(d).split('-').reverse().join('.')}: ${n} oyun"></i>`; }).join('');
+  app.innerHTML = `<section class="pf-top"><div class="wrap">
+      <div class="pf-hero">
+        <button class="pf-av" id="pav" style="background:${pBg(P.renk)}" aria-label="Avatarı değiştir">${pIcon(P.av)}<span class="ed">✎</span></button>
+        <div class="pf-who">
+          <div class="caps">Oyuncu profili</div>
+          <input id="pnm" class="pf-name" maxlength="24" value="${esc(P.ad)}" aria-label="Oyuncu adın">
+          <div class="pf-since">Katılım: ${new Date(P.since).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
+          <div class="pf-lvl">${A.emblem(li + 1)}<div><b>${esc(lv.ad)}</b><small>${S.xp} XP${nx ? ` · ${esc(nx.ad)} seviyesine ${nx.xp - S.xp} XP kaldı` : ' · en yüksek seviye'}</small><div class="pf-meter"><i style="width:${pct}%"></i></div></div></div>
+        </div>
+      </div>
+      <div class="pf-pick" id="ppick" hidden><p>Avatarını ve rengini seç:</p><div id="prow"></div></div>
+    </div></section>
+    <section class="pf-main"><div class="wrap">
+      <div class="pf-stats">
+        <div><b>${games}</b><span>oyun oynandı</span></div>
+        <div><b>${st.a ? '%' + Math.round(st.o / st.a * 100) : '–'}</b><span>doğru cevap oranı</span></div>
+        <div><b>${S.daily.streak} gün</b><span>günlük seri</span></div>
+        <div><b>${S.badges.length}/${D.rozetler.length}</b><span>rozet</span></div>
+      </div>
+      <div class="pf-two">
+        <div class="pf-card"><h2>Kategorilerde başarın</h2><div class="pf-cats">${D.kategoriler.map(c => { const x = st.c[c.id], v = x && x[1] ? Math.round(x[0] / x[1] * 100) : null;
+          return `<div><span>${esc(c.ad)}</span><span class="bar"><i style="width:${v || 0}%;background:${c.renk}"></i></span><em>${v == null ? '–' : '%' + v}</em></div>`; }).join('')}</div>
+          ${Object.keys(st.c).length ? '' : '<p class="pf-note">Bilgi yarışması ve Günün turu oynadıkça burası dolacak.</p>'}</div>
+        <div class="pf-card"><h2>En iyi skorlar</h2><div class="pf-best">${[...GAMES, DAILY].map(g => { const b = S.best[g.id], s3 = starsFor(b, MAX[g.id]);
+          return `<div style="background:${pBg(g.c)}"><span>${g.id === 'gunluk' ? 'Günün turu' : esc(g.ad)}</span><b>${b ?? '–'}</b><em>${[1, 2, 3].map(k => k <= s3 ? '★' : '☆').join('')}</em></div>`; }).join('')}</div></div>
+      </div>
+      <div class="pf-card"><h2>Son 4 hafta <small>her kare bir gün, koyulaştıkça daha çok oyun</small></h2><div class="pf-cal">${cal}</div></div>
+      <div class="pf-card"><h2>Rozetler <small>${S.badges.length}/${D.rozetler.length}</small></h2>
+        <div class="pf-badges">${D.rozetler.map((b, i) => { const on = S.badges.includes(b.id); return `<div class="${on ? '' : 'off'}">${A.badge(i, on)}<b>${esc(b.ad)}</b><span>${esc(b.a)}</span></div>`; }).join('')}</div></div>
+      <div class="pf-card"><h2>Profil kodu <small>başka cihaza taşımak için</small></h2>
+        <div class="pf-code">
+          <div><p>Bu kodu kopyalayıp başka bir telefona ya da bilgisayara yapıştırırsan aynı profille devam edersin. Üyelik ya da şifre gerekmez.</p>
+            <div class="box" id="pcode">${pCode()}</div><button class="btn" id="pcopy">Kodu kopyala</button><div class="pf-msg" id="pcm"></div></div>
+          <div><p>Başka bir cihazdaki kodu buraya yapıştır. Bu cihazdaki ilerlemenin yerine geçer.</p>
+            <textarea id="pin" placeholder="KLT-..."></textarea><button class="btn alt" id="pload">Profili yükle</button><div class="pf-msg" id="plm"></div></div>
+        </div></div>
+      <div class="row" style="margin-top:34px"><button class="btn alt" id="reset">İlerlemeyi sıfırla</button></div>
+    </div></section>`;
+  const drawPick = () => { $('prow').innerHTML = Object.keys(PICONS).map(k => `<button data-k="${k}" class="${k === P.av ? 'sel' : ''}" style="background:${pBg(P.renk)}" aria-label="Avatar">${pIcon(k)}</button>`).join('')
+    + '<span class="br"></span>' + PCOLS.map(c => `<button data-c="${c}" class="sm ${c === P.renk ? 'sel' : ''}" style="background:${pBg(c)}" aria-label="Renk"></button>`).join(''); };
+  drawPick();
+  $('pav').onclick = () => { $('ppick').hidden = !$('ppick').hidden; sfx('tap'); };
+  $('prow').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k) P.av = b.dataset.k; if (b.dataset.c) P.renk = b.dataset.c;
+    save(); sfx('tap'); $('pav').style.background = pBg(P.renk); $('pav').innerHTML = pIcon(P.av) + '<span class="ed">✎</span>'; drawPick(); $('pcode').textContent = pCode(); };
+  $('pnm').oninput = e => { P.ad = e.target.value.trim() || 'Oyuncu'; save(); $('pcode').textContent = pCode(); };
+  $('pcopy').onclick = () => { const t = $('pcode').textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { $('pcm').textContent = 'Kopyalandı.'; }, () => { $('pcm').textContent = 'Kopyalanamadı, kodu elle seçip kopyala.'; }); };
+  const pl = $('pload');
+  pl.onclick = () => {
+    let o; try { o = pRead($('pin').value); } catch { $('plm').textContent = 'Kod okunamadı. Tamamını yapıştırdığından emin ol.'; $('plm').className = 'pf-msg no'; return; }
+    if (!pl.dataset.sure) { pl.dataset.sure = 1; pl.textContent = 'Emin misin? Tekrar bas'; pl.classList.add('coral'); $('plm').className = 'pf-msg'; $('plm').textContent = `${o.prof && o.prof.ad ? o.prof.ad : 'Bu profil'} · ${o.xp} XP yüklenecek.`; return; }
+    KEEP.forEach(k => { if (o[k] != null) S[k] = o[k]; }); save(); nav(); route(); toast('Profil yüklendi');
+  };
   const rb = $('reset');
   rb.onclick = () => {
     if (rb.dataset.sure) { const m = S.mute; S = blank(); S.mute = m; save(); route(); toast('İlerleme sıfırlandı'); return; }
